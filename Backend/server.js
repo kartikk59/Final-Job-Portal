@@ -23,6 +23,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api/candidate", require("./routes/candidate"));
 app.use("/api/recruiter", require("./routes/recruiter"));
 app.use("/api/admin", require("./routes/admin"));
+app.use("/api/resume", require("./routes/resume"));
 
 app.get("/", (req, res) => {
   res.send("Authentication API is running");
