@@ -13,12 +13,14 @@ import ApplicationsPage from "./integrated/pages/ApplicationsPage";
 import RecruiterPostJobPage from "./integrated/pages/RecruiterPostJobPage";
 import MentorshipPage from "./mentorship/pages/MentorshipPage";
 import BookSessionPage from "./mentorship/pages/BookSessionPage";
+import ResumeBuilderPage from "./pages/ResumeBuilderPage";
 import "./mentorship.css";
 import "./integrated.css";
 import "./App.css";
 import "./site-glass.css";
 import "./integrated-overrides.css";
 import "./profile.css";
+import "./resume-builder.css";
 
 const categories = [["Internships", "💼"], ["Jobs", "🔎"], ["Competitions", "🏆"], ["Mock Tests", "🧩"], ["Mock Interviews", "🧑‍💻"], ["Hackathons", "⌨️"], ["Mentorships", "🤝"]];
 
@@ -37,7 +39,7 @@ function AppRoutes() {
   if (path === "/recruiter") page = <Protected user={user} loading={loading} allow="recruiter" go={go}><Dashboard type="recruiter"/></Protected>;
   if (path === "/admin") page = <Protected user={user} loading={loading} allow="admin" go={go}><Dashboard type="admin"/></Protected>;
   if (path === "/profile") page = <Protected user={user} loading={loading} allow="candidate" go={go}><Profile go={go}/></Protected>;
-  if (path === "/resume-builder") page = <Protected user={user} loading={loading} allow="candidate" go={go}><ResumeBuilder go={go}/></Protected>;
+  if (path === "/resume-builder") page = <Protected user={user} loading={loading} allow="candidate" go={go}><SitePage go={go}><ResumeBuilderPage go={go}/></SitePage></Protected>;
   if (path === "/jobs") page = <SitePage go={go}><JobsPage/></SitePage>;
   if (path === "/internships") page = <SitePage go={go}><InternshipsPage/></SitePage>;
   if (path === "/resources" || path === "/prepzone") page = <SitePage go={go}><ResourcesPage/></SitePage>;
@@ -126,6 +128,6 @@ function Profile({ go }) {
 }
 function Info({ label, value }) { return <div className="profile-info"><span>{label}</span><p>{value || "Not added yet"}</p></div>; }
 function ProfileInput({ label, value, onChange, disabled = false, type = "text" }) { return <label className="profile-field">{label}<input type={type} value={value || ""} disabled={disabled} onChange={(event) => onChange?.(event.target.value)}/></label>; }
-function ResumeBuilder({ go }) { return <main className="resume-builder"><button className="resume-back" onClick={() => go("/profile")}>← Back to profile</button><div className="resume-empty"><span>✦</span><h1>Resume Builder</h1><p>Your resume workspace will be available here soon.</p></div></main>; }
+
 export default App;
 
