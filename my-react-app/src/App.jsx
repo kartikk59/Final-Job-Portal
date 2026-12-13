@@ -16,6 +16,12 @@ import BecomeMentorPage from "./mentorship/pages/BecomeMentorPage";
 import BookSessionPage from "./mentorship/pages/BookSessionPage";
 import ResumeBuilderPage from "./pages/ResumeBuilderPage";
 import ProfileActivity from "./pages/ProfileActivity";
+import AdminLayout from "./admin/components/AdminLayout";
+import AdminDashboard from "./admin/pages/AdminDashboard";
+import AdminUsers from "./admin/pages/AdminUsers";
+import AdminJobs from "./admin/pages/AdminJobs";
+import AdminRecruiters from "./admin/pages/AdminRecruiters";
+import AdminResources from "./admin/pages/AdminResources";
 import "./mentorship.css";
 import "./integrated.css";
 import "./App.css";
@@ -38,8 +44,12 @@ function AppRoutes() {
   let page = <CandidateHome go={go} />;
   if (path === "/login") page = <Guest user={user} loading={loading} go={go}><Login go={go}/></Guest>;
   if (path === "/signup") page = <Guest user={user} loading={loading} go={go}><Signup go={go}/></Guest>;
-  if (path === "/recruiter") page = <Protected user={user} loading={loading} allow="recruiter" go={go}><Dashboard type="recruiter"/></Protected>;
-  if (path === "/admin") page = <Protected user={user} loading={loading} allow="admin" go={go}><Dashboard type="admin"/></Protected>;
+  if (path === "/recruiter") page = <Protected user={user} loading={loading} allow="recruiter" go={go}><Dashboard type="recruiter" go={go}/></Protected>;
+  if (path === "/admin") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout currentPath={path} go={go}><AdminDashboard go={go}/></AdminLayout></Protected>;
+  if (path === "/admin/users") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout currentPath={path} go={go}><AdminUsers/></AdminLayout></Protected>;
+  if (path === "/admin/jobs") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout currentPath={path} go={go}><AdminJobs/></AdminLayout></Protected>;
+  if (path === "/admin/recruiters") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout currentPath={path} go={go}><AdminRecruiters/></AdminLayout></Protected>;
+  if (path === "/admin/resources") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout currentPath={path} go={go}><AdminResources/></AdminLayout></Protected>;
   if (path === "/profile") page = <Protected user={user} loading={loading} allow="candidate" go={go}><Profile go={go}/></Protected>;
   if (path === "/resume-builder") page = <Protected user={user} loading={loading} allow="candidate" go={go}><SitePage go={go}><ResumeBuilderPage go={go}/></SitePage></Protected>;
   if (path === "/jobs") page = <SitePage go={go}><JobsPage/></SitePage>;
@@ -97,7 +107,71 @@ function Signup({ go }) { const { signup } = useAuth(); const [role, setRole] = 
 function AuthPage({ title, sub, children }) { return <main className="auth-page"><section className="auth-card"><div className="auth-logo">◐ Career<span>Hub</span></div><h1>{title}</h1><p>{sub}</p>{children}</section></main>; }
 function RoleButtons({ role, setRole, admin = false }) { return <div className="role-buttons">{["candidate", "recruiter", ...(admin ? ["admin"] : [])].map((item) => <button type="button" className={role === item ? "selected" : ""} onClick={() => setRole(item)} key={item}>{item}</button>)}</div>; }
 function Input({ label, type = "text", value, setValue }) { return <label>{label}<input type={type} value={value} onChange={(event) => setValue(event.target.value)} required minLength={type === "password" ? 8 : undefined}/></label>; }
-function Dashboard({ type }) { const { user } = useAuth(); return <main className="dashboard"><h1>{type === "admin" ? "Admin dashboard" : `Hello, ${user.name}`}</h1><p>You are signed in as a {type}. This page is protected by your JWT session.</p></main>; }
+function Dashboard({ type, go }) {
+  const { user, logout } = useAuth();
+  const verificationStatus = user?.recruiterVerificationStatus || "approved";
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      go?.("/");
+    }
+  }
+
+  return (
+    <main className="dashboard">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
+        <div>
+          <h1 style={{ margin: 0 }}>{type === "admin" ? "Admin dashboard" : `Hello, ${user.name}`}</h1>
+          <p style={{ margin: "6px 0 0", color: "#69717c" }}>
+            You are signed in as a {type}. This page is protected by your JWT session.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="logout" onClick={() => go?.("/")}>Home</button>
+          <button type="button" className="logout" onClick={handleLogout}>Log out</button>
+        </div>
+      </div>
+
+      {type === "recruiter" && (
+        <section style={{ padding: 22, borderRadius: 18, border: "1px solid #ffe0c4", background: "#fff8f2" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <div>
+              <strong style={{ fontSize: 15, color: "#202633" }}>
+                Verification Status:{" "}
+                <span style={{ textTransform: "capitalize", color: verificationStatus === "approved" ? "#027a48" : verificationStatus === "rejected" ? "#b42318" : "#d95e00" }}>
+                  {verificationStatus}
+                </span>
+              </strong>
+              {verificationStatus === "pending" && (
+                <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#9a3412" }}>
+                  Your recruiter account is pending admin verification. Admin approval is required before you can post new jobs or internships.
+                </p>
+              )}
+              {verificationStatus === "rejected" && (
+                <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#b42318" }}>
+                  Your recruiter verification request was rejected. Please contact an administrator before posting jobs or internships.
+                </p>
+              )}
+              {verificationStatus === "approved" && (
+                <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#027a48" }}>
+                  Your recruiter account is verified. You can create and publish new jobs and internships.
+                </p>
+              )}
+            </div>
+
+            {verificationStatus === "approved" && (
+              <button type="button" className="orange-button" onClick={() => go?.("/recruiter/jobs/new")}>
+                Post a Job / Internship
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
 function Profile({ go }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState(user);

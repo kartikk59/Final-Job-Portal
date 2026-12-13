@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { PlusCircle, Building2, Briefcase, Calendar, Check, Home, ChevronRight, Sparkles } from 'lucide-react';
+import { PlusCircle, Home, ChevronRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 import { jobService } from '../services/jobService';
@@ -9,6 +9,8 @@ export default function RecruiterPostJobPage() {
   const { user, isRecruiter, switchRole } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const verificationStatus = user?.role === 'recruiter' ? (user.recruiterVerificationStatus || 'approved') : 'approved';
+  const isBlockedRecruiter = user?.role === 'recruiter' && (verificationStatus === 'pending' || verificationStatus === 'rejected');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -34,6 +36,16 @@ export default function RecruiterPostJobPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (verificationStatus === 'pending') {
+      showToast('Your recruiter account is pending admin verification. Admin approval is required before posting jobs or internships.', 'error');
+      return;
+    }
+
+    if (verificationStatus === 'rejected') {
+      showToast('Your recruiter verification was rejected. You cannot post jobs or internships.', 'error');
+      return;
+    }
 
     if (!formData.title.trim() || !formData.companyName.trim() || !formData.description.trim()) {
       showToast('Title, company name, and description are required', 'error');
@@ -105,6 +117,25 @@ export default function RecruiterPostJobPage() {
         <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
         <span className="font-semibold text-slate-800">Recruiter Portal</span>
       </div>
+
+      {/* Recruiter Verification Status Notice */}
+      {verificationStatus === 'pending' && (
+        <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <p className="font-bold text-sm text-amber-900">Your recruiter account is pending admin verification.</p>
+          <p className="mt-1 text-amber-800">
+            Admin approval is required before you can create new jobs or internships.
+          </p>
+        </div>
+      )}
+
+      {verificationStatus === 'rejected' && (
+        <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs">
+          <p className="font-bold text-sm text-rose-900">Recruiter verification rejected</p>
+          <p className="mt-1 text-rose-800">
+            Your recruiter account has not been approved to publish jobs or internships. Please contact an administrator.
+          </p>
+        </div>
+      )}
 
       {/* Recruiter Role Alert if in student mode */}
       {!isRecruiter && (
@@ -340,7 +371,7 @@ export default function RecruiterPostJobPage() {
               disabled={submitting}
               className="px-6 py-2.5 rounded-xl font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/20 transition-all disabled:opacity-50"
             >
-              {submitting ? 'Publishing Opening...' : 'Publish Opening'}
+              {submitting ? 'Publishing Opening...' : isBlockedRecruiter ? 'Admin Approval Required' : 'Publish Opening'}
             </button>
           </div>
         </form>
