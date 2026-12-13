@@ -4,8 +4,22 @@
   color: #1f2937;
 }
 
-.integrated-page a {
+:where(.integrated-page) a {
   color: inherit;
+}
+
+.candidate-page a.text-white,
+.candidate-page a.text-white:hover,
+.candidate-page a.pill-solid-active,
+.candidate-page a.pill-solid-active:hover,
+.integrated-page a.text-white,
+.integrated-page a.text-white:hover {
+  color: #ffffff !important;
+}
+
+.integrated-page button.text-white,
+.integrated-page button.text-white:hover {
+  color: #ffffff;
 }
 
 /* Keep page and hero wrappers clear; cards and the navbar retain their own fills. */
@@ -99,5 +113,370 @@
   color: #ffffff;
   border: 1px solid transparent;
   box-shadow: 0 10px 22px rgba(217, 72, 15, 0.3);
+}
+
+/* Mentorship search bar & filters explicit styling */
+.mentorship-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.mentorship-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #ff7a00;
+  z-index: 2;
+}
+
+.mentorship-search-input {
+  width: 100%;
+  height: 48px;
+  padding: 12px 72px 12px 46px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(255, 122, 0, 0.22) !important;
+  border-radius: 9999px !important;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1f2937;
+  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.mentorship-search-input::placeholder {
+  color: #9ca3af;
+}
+
+.mentorship-search-input:focus {
+  outline: none;
+  background: #ffffff !important;
+  border-color: #ff7a00 !important;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.16);
+}
+
+.mentorship-search-clear {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 11px !important;
+  border-radius: 9999px;
+  background: #fff3e6 !important;
+  color: #d95e00 !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #ffd4ad !important;
+}
+
+.mentorship-search-clear:hover {
+  background: #ffe4cc !important;
+}
+
+.mentorship-filter-select {
+  appearance: none;
+  padding: 8px 34px 8px 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 9999px !important;
+  color: #374151 !important;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.mentorship-filter-select:focus {
+  outline: none;
+  border-color: #ff7a00 !important;
+}
+
+.mentorship-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(243, 244, 246, 0.85);
+  border: 1px solid rgba(229, 231, 235, 0.8);
+  border-radius: 9999px;
+}
+
+.mentorship-pill {
+  padding: 7px 14px !important;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563 !important;
+  background: transparent !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mentorship-pill:hover {
+  color: #111827 !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+.mentorship-pill.active {
+  background: linear-gradient(90deg, #ff7a00 0%, #f45d01 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.28);
+}
+
+/* Become a Mentor page */
+.become-mentor-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.become-mentor-card {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  padding: 28px;
+  box-shadow: 0 14px 40px rgba(67, 43, 26, 0.08);
+}
+
+.mentor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mentor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mentor-field.full {
+  grid-column: 1 / -1;
+}
+
+.mentor-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mentor-field label small {
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.mentor-input,
+.mentor-select,
+.mentor-textarea {
+  width: 100%;
+  padding: 11px 14px !important;
+  border-radius: 14px !important;
+  border: 1px solid #e5e7eb !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  font-size: 13px;
+  color: #111827 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mentor-input:focus,
+.mentor-select:focus,
+.mentor-textarea:focus {
+  outline: none;
+  border-color: #ff7a00 !important;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.15);
+}
+
+.mentor-textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.mentor-session-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mentor-session-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px !important;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.mentor-session-chip:hover {
+  border-color: #ffb066;
+}
+
+.mentor-session-chip.selected {
+  background: #fff7f0 !important;
+  border-color: #ff7a00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.16);
+}
+
+.mentor-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1.5px dashed #f59e0b;
+  border-radius: 16px;
+  background: #fffaf5;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mentor-upload-box:hover {
+  border-color: #ff7a00;
+  background: #fff3e6;
+}
+
+.mentor-pricing-free {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 13px;
+}
+
+.mentor-submit-btn {
+  width: 100%;
+  padding: 14px 22px !important;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ff7a00 0%, #e65c00 100%) !important;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(255, 122, 0, 0.25);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.mentor-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+.mentor-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Solid orange primary CTA & step badges (avoids Tailwind v3/v4 gradient conflict) */
+.btn-orange-primary {
+  background: linear-gradient(90deg, #ff7a00 0%, #f45d01 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent;
+  box-shadow: 0 8px 22px rgba(255, 122, 0, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-orange-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #e66e00 0%, #d9480f 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 26px rgba(217, 72, 15, 0.34);
+}
+
+.btn-orange-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.badge-orange-step {
+  background: linear-gradient(135deg, #ff7a00 0%, #ffb066 100%) !important;
+  color: #ffffff !important;
+}
+
+/* Frosted translucent panels for My Activity page */
+.activity-glass-panel {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  padding: 24px 28px;
+  box-shadow: 0 12px 35px rgba(67, 43, 26, 0.09);
+}
+
+.activity-glass-section {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  padding: 22px 26px;
+  box-shadow: 0 12px 32px rgba(67, 43, 26, 0.08);
+}
+
+.activity-section-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: #fff3e6;
+  border: 1px solid #ffd0a6;
+  color: #c2410c !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.activity-section-pill-link:hover {
+  background: #ffe4cc;
+  color: #9a3412 !important;
+}
+
+@media (max-width: 700px) {
+  .activity-glass-panel,
+  .activity-glass-section {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .mentor-form-grid,
+  .mentor-session-grid {
+    grid-template-columns: 1fr;
+  }
+  .become-mentor-card {
+    padding: 20px;
+  }
+  .mentorship-pill-group {
+    border-radius: 18px;
+  }
 }
 

@@ -20,7 +20,7 @@ const ExpertServiceSchema = new mongoose.Schema(
     },
     priceINR: {
       type: Number,
-      required: [true, 'Session price in INR is required'],
+      default: 0,
       min: 0,
     },
     description: {
@@ -68,6 +68,19 @@ const ExpertSchema = new mongoose.Schema(
       ref: 'User',
       required: false, // Optional for seeded directory experts
     },
+    email: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
+    linkedinUrl: {
+      type: String,
+      trim: true,
+    },
+    resumePath: {
+      type: String,
+      trim: true,
+    },
     name: {
       type: String,
       required: [true, 'Expert name is required'],
@@ -105,6 +118,7 @@ const ExpertSchema = new mongoose.Schema(
         'AI & Machine Learning',
         'Product Management',
         'UI/UX Design',
+        'Data Science & Analytics',
       ],
     },
     skills: [
@@ -155,5 +169,7 @@ const ExpertSchema = new mongoose.Schema(
 // Indexes for fast searching and filtering
 ExpertSchema.index({ name: 'text', company: 'text', designation: 'text', skills: 'text' });
 ExpertSchema.index({ domain: 1, isApproved: 1, isActive: 1 });
+ExpertSchema.index({ userId: 1 });
+ExpertSchema.index({ email: 1 });
 
 export const Expert = mongoose.models.Expert || mongoose.model('Expert', ExpertSchema);

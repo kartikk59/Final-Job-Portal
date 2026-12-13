@@ -90,13 +90,11 @@ export async function fetchExperts(filters?: {
   search?: string;
   domain?: string;
   serviceType?: string;
-  priceRange?: string;
 }): Promise<Expert[]> {
   const query = new URLSearchParams();
   if (filters?.search) query.set("search", filters.search);
   if (filters?.domain && filters.domain !== "all") query.set("domain", filters.domain);
   if (filters?.serviceType && filters.serviceType !== "all") query.set("serviceType", filters.serviceType);
-  if (filters?.priceRange && filters.priceRange !== "all") query.set("priceRange", filters.priceRange);
   const suffix = query.size ? `?${query.toString()}` : "";
   const response = await api(`/api/experts${suffix}`);
   return response.data;
@@ -113,4 +111,53 @@ export async function createBooking(payload: CreateBookingPayload): Promise<Book
     body: payload,
   });
   return response.data;
+}
+
+export interface MyBookingsResponse {
+  candidateBookings: Booking[];
+  mentorBookings: Booking[];
+  isMentor: boolean;
+  mentorProfiles: Expert[];
+}
+
+export async function fetchMyBookings(): Promise<MyBookingsResponse> {
+  const response = await api("/api/bookings/my");
+  return {
+    candidateBookings: response.candidateBookings || response.data || [],
+    mentorBookings: response.mentorBookings || [],
+    isMentor: Boolean(response.isMentor),
+    mentorProfiles: response.mentorProfiles || [],
+  };
+}
+
+export async function cancelBooking(id: string): Promise<Booking> {
+  const response = await api(`/api/bookings/${encodeURIComponent(id)}/cancel`, {
+    method: "PATCH",
+  });
+  return response.data;
+}
+
+export async function completeBooking(id: string): Promise<Booking> {
+  const response = await api(`/api/bookings/${encodeURIComponent(id)}/complete`, {
+    method: "PATCH",
+  });
+  return response.data;
+}
+
+export async function applyAsMentor(formData: FormData): Promise<{ application: any; expert: Expert; message: string }> {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const response = await fetch(`${API_URL}/api/experts/apply`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to submit mentor application.");
+  }
+  return {
+    application: data.data?.application,
+    expert: data.data?.expert,
+    message: data.message,
+  };
 }

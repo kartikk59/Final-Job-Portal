@@ -89,7 +89,7 @@ const BookingSchema = new mongoose.Schema(
     },
     priceINR: {
       type: Number,
-      required: true,
+      default: 0,
       min: 0,
     },
 
@@ -100,20 +100,20 @@ const BookingSchema = new mongoose.Schema(
       default: 'confirmed',
     },
 
-    // Simulated Demo Payment (College Demo Mode)
+    // Session Fee / Status (Free mentorship sessions)
     paymentStatus: {
       type: String,
-      enum: ['Paid (Demo)', 'Pending', 'Refunded (Demo)', 'Failed (Demo)'],
-      default: 'Paid (Demo)',
+      enum: ['Free', 'Paid (Demo)', 'Pending', 'Refunded (Demo)', 'Failed (Demo)'],
+      default: 'Free',
     },
     transactionRef: {
       type: String,
       trim: true,
-      default: () => `TXN-DEMO-${Math.floor(100000 + Math.random() * 900000)}`,
+      default: 'FREE-SESSION',
     },
     paymentMethod: {
       type: String,
-      default: 'UPI (Demo)',
+      default: 'Free Session',
     },
 
     // Virtual Meeting URL

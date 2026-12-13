@@ -30,6 +30,17 @@
 .profile-status-interview{background:#f3e8ff;color:#7e22ce}
 .profile-status-rejected{background:#fff1f0;color:#b42318}
 .profile-status-accepted{background:#e8f7ee;color:#15803d}
+.profile-status-confirmed{background:#ecfdf3;color:#047857}
+.profile-status-completed{background:#eef2ff;color:#3730a3}
+.profile-status-rescheduled{background:#fff7e6;color:#b45309}
+.profile-status-cancelled{background:#fff1f0;color:#b42318}
+.profile-session-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.profile-session-link{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#fff0e2;color:#c2410c;font-size:11px;font-weight:700;text-decoration:none}
+.profile-session-link:hover{background:#ffe4cc}
+.profile-session-btn{padding:5px 11px;border:1px solid #e7e2dc;border-radius:999px;background:#fff;color:#4b5563;font-size:11px;font-weight:700;cursor:pointer}
+.profile-session-btn:hover{background:#f9fafb}
+.profile-session-btn.complete{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
+.profile-session-btn.cancel{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
 .profile-activity-state{padding:28px;text-align:center;font-size:13px;color:#737b86}
 .profile-activity-state.error{color:#b42318;background:#fff0f0;border-radius:12px}
 .profile-activity-empty{padding:34px 20px;text-align:center;border:1px dashed #ecdccd;border-radius:16px;background:#fffdfb}

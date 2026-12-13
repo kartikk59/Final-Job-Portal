@@ -3,9 +3,18 @@ import {
   getExperts,
   getExpertById,
   getExpertAvailability,
+  applyAsMentor,
 } from '../controllers/expertController.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { upload } from '../../src/middleware/uploadMiddleware.js';
 
 const router = express.Router();
+
+/**
+ * @route   POST /api/experts/apply
+ * @desc    Submit Become a Mentor application with resume upload
+ */
+router.post('/apply', optionalAuth, upload.single('resume'), applyAsMentor);
 
 /**
  * @route   GET /api/experts
