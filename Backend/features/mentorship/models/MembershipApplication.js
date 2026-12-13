@@ -55,7 +55,18 @@ const MembershipApplicationSchema = new mongoose.Schema(
         'AI & Machine Learning',
         'Product Management',
         'UI/UX Design',
+        'Data Science & Analytics',
       ],
+    },
+    skills: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    bio: {
+      type: String,
+      trim: true,
     },
     servicesOffered: [
       {
@@ -73,7 +84,7 @@ const MembershipApplicationSchema = new mongoose.Schema(
     },
     sessionFeeExpectation: {
       type: Number,
-      default: 299,
+      default: 0,
       min: 0,
     },
 
@@ -89,7 +100,6 @@ const MembershipApplicationSchema = new mongoose.Schema(
 
     motivation: {
       type: String,
-      required: [true, 'Motivation statement is required'],
       trim: true,
     },
 

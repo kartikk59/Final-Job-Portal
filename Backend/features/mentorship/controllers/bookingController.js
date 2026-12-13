@@ -1,11 +1,34 @@
 import {
   getExpertByIdStore,
+  getExpertsByUserStore,
   checkBookingConflict,
   createBookingStore,
   getBookingsStore,
   getBookingByIdStore,
   updateBookingStore,
 } from '../services/dataStore.js';
+
+async function canAccessBooking(booking, user) {
+  if (!booking || !user) return { allowed: false, role: null };
+  if (user.role === 'admin') return { allowed: true, role: 'admin' };
+
+  const userId = String(user._id || user.id || '');
+  const userEmail = String(user.email || '').toLowerCase();
+
+  const isCandidate =
+    (booking.student && String(booking.student) === userId) ||
+    (userEmail && String(booking.studentEmail || '').toLowerCase() === userEmail);
+
+  const mentorExperts = await getExpertsByUserStore({ userId, email: userEmail });
+  const mentorExpertIds = mentorExperts.map((e) => String(e._id || e.id));
+  const isMentor = mentorExpertIds.includes(String(booking.expert));
+
+  return {
+    allowed: isCandidate || isMentor,
+    isCandidate,
+    isMentor,
+  };
+}
 
 /**
  * @desc    Create a new booking with simulated payment details
@@ -87,11 +110,11 @@ export async function createBooking(req, res, next) {
       date: date.trim(),
       time: time.trim(),
       durationMinutes: service.durationMinutes,
-      priceINR: service.priceINR,
+      priceINR: 0,
       status: 'confirmed',
-      paymentStatus: 'Paid (Demo)',
-      transactionRef: transactionRef || `TXN-DEMO-${Math.floor(100000 + Math.random() * 900000)}`,
-      paymentMethod: paymentMethod || 'UPI (Demo)',
+      paymentStatus: 'Free',
+      transactionRef: 'FREE-SESSION',
+      paymentMethod: 'Free Session',
       meetingLink: 'https://meet.google.com/demo-hub-live',
     };
 
@@ -99,7 +122,7 @@ export async function createBooking(req, res, next) {
 
     res.status(201).json({
       success: true,
-      message: 'Booking confirmed and simulated payment verified.',
+      message: 'Mentorship session booked successfully (Free).',
       data: newBooking,
     });
   } catch (error) {
@@ -108,29 +131,40 @@ export async function createBooking(req, res, next) {
 }
 
 /**
- * @desc    Get bookings for the currently authenticated student
+ * @desc    Get bookings for the currently authenticated user (both candidate and mentor)
  * @route   GET /api/bookings/my
- * @access  Protected (Student)
+ * @access  Protected
  */
 export async function getMyBookings(req, res, next) {
   try {
-    const studentId = req.user?._id;
-    const studentEmail = req.user?.email;
+    const userId = req.user?._id;
+    const userEmail = req.user?.email?.toLowerCase();
 
-    const filter = {};
-    if (studentId || studentEmail) {
-      filter.$or = [
-        ...(studentId ? [{ student: studentId }] : []),
-        ...(studentEmail ? [{ studentEmail: studentEmail.toLowerCase() }] : []),
+    const candidateFilter = {};
+    if (userId || userEmail) {
+      candidateFilter.$or = [
+        ...(userId ? [{ student: userId }] : []),
+        ...(userEmail ? [{ studentEmail: userEmail }] : []),
       ];
     }
 
-    const bookings = await getBookingsStore(filter);
+    const candidateBookings = await getBookingsStore(candidateFilter);
+
+    const mentorExperts = await getExpertsByUserStore({ userId, email: userEmail });
+    const mentorExpertIds = mentorExperts.map((e) => e._id || e.id).filter(Boolean);
+    const mentorBookings =
+      mentorExpertIds.length > 0
+        ? await getBookingsStore({ expert: { $in: mentorExpertIds } })
+        : [];
 
     res.status(200).json({
       success: true,
-      count: bookings.length,
-      data: bookings,
+      count: candidateBookings.length,
+      data: candidateBookings,
+      candidateBookings,
+      mentorBookings,
+      isMentor: mentorExperts.length > 0,
+      mentorProfiles: mentorExperts,
     });
   } catch (error) {
     next(error);
@@ -140,7 +174,7 @@ export async function getMyBookings(req, res, next) {
 /**
  * @desc    Cancel an existing booking
  * @route   PATCH /api/bookings/:id/cancel
- * @access  Protected (Owner student or Admin)
+ * @access  Protected (Owner candidate, Mentor, or Admin)
  */
 export async function cancelBooking(req, res, next) {
   try {
@@ -154,6 +188,14 @@ export async function cancelBooking(req, res, next) {
       });
     }
 
+    const access = await canAccessBooking(booking, req.user);
+    if (!access.allowed) {
+      return res.status(403).json({
+        success: false,
+        message: 'You are not authorized to cancel this booking.',
+      });
+    }
+
     if (booking.status === 'cancelled') {
       return res.status(400).json({
         success: false,
@@ -163,7 +205,7 @@ export async function cancelBooking(req, res, next) {
 
     const updated = await updateBookingStore(id, {
       status: 'cancelled',
-      paymentStatus: 'Refunded (Demo)',
+      paymentStatus: 'Free',
     });
 
     res.status(200).json({
@@ -177,9 +219,53 @@ export async function cancelBooking(req, res, next) {
 }
 
 /**
+ * @desc    Mark a booking as completed
+ * @route   PATCH /api/bookings/:id/complete
+ * @access  Protected (Mentor or Admin)
+ */
+export async function completeBooking(req, res, next) {
+  try {
+    const { id } = req.params;
+    const booking = await getBookingByIdStore(id);
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: 'Booking not found.',
+      });
+    }
+
+    const access = await canAccessBooking(booking, req.user);
+    if (!access.isMentor && access.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only the assigned mentor can mark this session completed.',
+      });
+    }
+
+    if (booking.status === 'cancelled') {
+      return res.status(400).json({
+        success: false,
+        message: 'Cancelled bookings cannot be marked completed.',
+      });
+    }
+
+    const updated = await updateBookingStore(id, { status: 'completed' });
+
+    res.status(200).json({
+      success: true,
+      message: 'Session marked as completed.',
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * @desc    Reschedule a booking to a new date and time
  * @route   PATCH /api/bookings/:id/reschedule
- * @access  Protected (Owner student or Admin)
+ * @access  Protected (Owner candidate, Mentor, or Admin)
  */
 export async function rescheduleBooking(req, res, next) {
   try {
@@ -198,6 +284,14 @@ export async function rescheduleBooking(req, res, next) {
       return res.status(404).json({
         success: false,
         message: 'Booking not found.',
+      });
+    }
+
+    const access = await canAccessBooking(booking, req.user);
+    if (!access.allowed) {
+      return res.status(403).json({
+        success: false,
+        message: 'You are not authorized to reschedule this booking.',
       });
     }
 

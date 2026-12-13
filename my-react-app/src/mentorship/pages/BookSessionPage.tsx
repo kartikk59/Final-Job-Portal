@@ -8,7 +8,6 @@ import {
 } from "../services/api";
 import { AvailabilityCalendar } from "../components/AvailabilityCalendar";
 import { TimeSlotPicker } from "../components/TimeSlotPicker";
-import { PaymentModal, type PaymentSuccessResult } from "../components/PaymentModal";
 import { useAuth } from "../../context/AuthContext";
 
 export function meta() {
@@ -42,7 +41,7 @@ export default function BookSessionPage() {
 
   // Validation & modal states
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
   const [submittingBooking, setSubmittingBooking] = useState(false);
 
@@ -121,7 +120,7 @@ export default function BookSessionPage() {
   const services = expert.services || [];
   const selectedService =
     services.find((s) => s.name === selectedServiceName) ||
-    services[0] || { name: "Mock Interview", priceINR: 299, durationMinutes: 60 };
+    services[0] || { name: "Mock Interview", priceINR: 0, durationMinutes: 60 };
 
   const availableDates = expert.availableSlots?.map((s) => s.date) || [];
   const activeSlotObj = expert.availableSlots?.find((s) => s.date === selectedDate);
@@ -156,13 +155,11 @@ export default function BookSessionPage() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleProceedToPayment = (e: React.FormEvent) => {
+  const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validateForm()) return;
-    setIsPaymentModalOpen(true);
-  };
 
-  const handlePaymentSuccess = async (paymentResult: PaymentSuccessResult) => {
     try {
       setSubmittingBooking(true);
       const payload = {
@@ -175,32 +172,29 @@ export default function BookSessionPage() {
         studentEmail: studentEmail.trim(),
         studentPhone: studentPhone.trim(),
         notes: notes.trim(),
-        paymentMethod: paymentResult.method,
-        transactionRef: paymentResult.txnId,
       };
 
       const created = await createBooking(payload);
-      setIsPaymentModalOpen(false);
       setConfirmedBooking(created);
     } catch (err: any) {
-      alert(`Booking creation failed: ${err.message}`);
+      setSubmitError(err.message || "Booking creation failed. Please try another slot.");
     } finally {
       setSubmittingBooking(false);
     }
   };
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-20">
       {/* Breadcrumb Navigation */}
       <div className="flex items-center gap-2 text-xs text-gray-500 bg-white/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 w-fit">
         <Link to="/mentorship" className="hover:text-[#FF7A00] transition-colors">Mentors</Link>
         <span>/</span>
         <span>{expert.name}</span>
         <span>/</span>
-        <span className="text-gray-900 font-semibold">Book Session</span>
+        <span className="text-gray-900 font-semibold">Book Free Session</span>
       </div>
 
-      <form onSubmit={handleProceedToPayment}>
+      <form onSubmit={handleConfirmBooking}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left 2 Cols: Form Fields */}
           <div className="lg:col-span-2 space-y-6">
@@ -234,7 +228,7 @@ export default function BookSessionPage() {
             {/* Step 1: Session Type Selection */}
             <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-white/90 p-6 shadow-[0_8px_30px_rgba(255,122,0,0.06)] space-y-4">
               <h3 className="text-base font-bold text-gray-950 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#FF7A00] to-[#FFB066] text-white text-xs flex items-center justify-center font-bold shadow-2xs">
+                <span className="badge-orange-step w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold shadow-2xs">
                   1
                 </span>
                 Choose Session Type
@@ -259,8 +253,8 @@ export default function BookSessionPage() {
                           <span className="text-xs text-gray-500">{srv.durationMinutes} mins</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-sm font-extrabold text-gray-950">
-                            ₹{srv.priceINR.toLocaleString("en-IN")}
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            Free
                           </span>
                         </div>
                       </div>
@@ -276,7 +270,7 @@ export default function BookSessionPage() {
             {/* Step 2: Date and Time Schedule */}
             <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-white/90 p-6 shadow-[0_8px_30px_rgba(255,122,0,0.06)] space-y-5">
               <h3 className="text-base font-bold text-gray-950 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#FF7A00] to-[#FFB066] text-white text-xs flex items-center justify-center font-bold shadow-2xs">
+                <span className="badge-orange-step w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold shadow-2xs">
                   2
                 </span>
                 Choose Date & Time Slot
@@ -304,7 +298,7 @@ export default function BookSessionPage() {
             {/* Step 3: Target Role and Student Prep Notes */}
             <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-white/90 p-6 shadow-[0_8px_30px_rgba(255,122,0,0.06)] space-y-4">
               <h3 className="text-base font-bold text-gray-950 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#FF7A00] to-[#FFB066] text-white text-xs flex items-center justify-center font-bold shadow-2xs">
+                <span className="badge-orange-step w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold shadow-2xs">
                   3
                 </span>
                 Interview Goals & Candidate Details
@@ -426,55 +420,38 @@ export default function BookSessionPage() {
               </div>
 
               <div className="pt-4 border-t border-orange-100/60 space-y-2 text-xs">
-                <div className="flex justify-between text-gray-500">
-                  <span>Base Fee</span>
-                  <span>₹{selectedService.priceINR.toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between text-emerald-600 font-medium">
-                  <span>Platform Fee</span>
-                  <span>₹0 (Waived)</span>
-                </div>
-                <div className="flex justify-between items-baseline pt-2 border-t border-orange-100/60 text-base font-extrabold text-gray-950">
-                  <span>Total Amount</span>
-                  <span className="text-xl text-[#FF7A00]">
-                    ₹{selectedService.priceINR.toLocaleString("en-IN")}
+                <div className="flex justify-between items-center text-emerald-700 font-semibold">
+                  <span>Session Fee</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 font-bold">
+                    Free (No charges)
                   </span>
                 </div>
               </div>
 
+              {submitError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                  {submitError}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3.5 px-4 bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#e66e00] hover:to-[#FF7A00] text-white font-bold text-sm rounded-full transition-all shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                disabled={submittingBooking}
+                className="btn-orange-primary w-full py-3.5 px-4 font-bold text-sm rounded-full flex items-center justify-center gap-2 cursor-pointer active:scale-95"
               >
-                <span>Continue to Payment →</span>
+                <span>{submittingBooking ? "Booking Session..." : "Confirm Free Booking →"}</span>
               </button>
 
               <div className="bg-[#FFF7F0] rounded-2xl p-3 border border-orange-100 text-[11px] text-gray-600 space-y-1">
-                <p className="font-semibold text-gray-900">CareerHub Guarantee:</p>
+                <p className="font-semibold text-gray-900">CareerHub Mentorship:</p>
+                <p>• 100% Free 1-on-1 mentorship session</p>
                 <p>• Verified Google Meet invitation link</p>
-                <p>• Free reschedule up to 6 hours prior</p>
                 <p>• Scored rubric evaluation feedback</p>
               </div>
             </div>
           </div>
         </div>
       </form>
-
-      {/* Simulated Payment Modal */}
-      <PaymentModal
-        isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        details={{
-          expertName: expert.name,
-          expertCompany: expert.company,
-          serviceName: selectedService.name,
-          durationMinutes: selectedService.durationMinutes,
-          date: selectedDate,
-          time: selectedTime,
-          amountINR: selectedService.priceINR,
-        }}
-        onSuccess={handlePaymentSuccess}
-      />
 
       {/* Confirmation Success Modal */}
       {confirmedBooking && (
@@ -486,31 +463,21 @@ export default function BookSessionPage() {
 
             <div className="text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-                Payment Successful • Booking Confirmed!
+                Booking Confirmed!
               </span>
               <h2 className="text-2xl font-black text-gray-950 mt-1">
                 Your Session is Scheduled
               </h2>
               <p className="text-xs text-gray-500 mt-2">
-                A calendar invitation and payment receipt have been prepared for <strong className="text-gray-800">{confirmedBooking.studentEmail}</strong>.
+                Your free mentorship session has been scheduled for <strong className="text-gray-800">{confirmedBooking.studentEmail}</strong>.
               </p>
             </div>
 
-            {/* Receipt Summary Card */}
+            {/* Summary Card */}
             <div className="mt-6 bg-gray-50/80 rounded-2xl p-4 border border-gray-200 text-xs space-y-2 text-gray-700">
               <div className="flex justify-between border-b border-gray-200/60 pb-2">
                 <span className="text-gray-500">Booking Reference:</span>
                 <span className="font-mono font-bold text-gray-900">{confirmedBooking.bookingReference || confirmedBooking.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Transaction ID:</span>
-                <span className="font-mono font-bold text-emerald-700">{confirmedBooking.transactionRef}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Payment Status:</span>
-                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  {confirmedBooking.paymentStatus}
-                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Mentor:</span>
@@ -526,27 +493,42 @@ export default function BookSessionPage() {
                   {confirmedBooking.date} at {confirmedBooking.time}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-gray-200/60 pt-2 font-bold text-gray-900">
-                <span>Amount Paid:</span>
-                <span className="text-[#FF7A00]">₹{confirmedBooking.priceINR}</span>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Session Fee:</span>
+                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  Free (No charges)
+                </span>
               </div>
+              {confirmedBooking.meetingLink && (
+                <div className="flex justify-between border-t border-gray-200/60 pt-2">
+                  <span className="text-gray-500">Meeting Link:</span>
+                  <a
+                    href={confirmedBooking.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#FF7A00] hover:underline"
+                  >
+                    Join Google Meet
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Actions */}
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/profile")}
-                className="flex-1 py-3 px-4 text-xs font-bold text-white bg-[#FF7A00] hover:bg-[#e66e00] rounded-full transition-colors text-center cursor-pointer shadow-xs"
+                onClick={() => navigate("/applications")}
+                className="btn-orange-primary flex-1 py-3 px-4 text-xs font-bold rounded-full text-center cursor-pointer"
               >
-                Return to My Profile →
+                View in My Activity →
               </button>
               <button
                 type="button"
                 onClick={() => navigate("/mentorship")}
                 className="flex-1 py-3 px-4 text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors text-center cursor-pointer"
               >
-                Browse More Experts
+                Browse More Mentors
               </button>
             </div>
           </div>

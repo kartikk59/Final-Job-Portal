@@ -37,3 +37,23 @@ export function requireCandidate(req, res, next) {
   }
   next();
 }
+
+export async function optionalAuth(req, res, next) {
+  try {
+    const bearerToken = req.headers.authorization?.startsWith('Bearer ')
+      ? req.headers.authorization.slice(7)
+      : null;
+    const token = req.cookies?.token || bearerToken;
+    if (!token) return next();
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.userId);
+    if (user && user.isActive !== false) {
+      const safeUser = user.toSafeJSON();
+      req.user = { ...safeUser, _id: String(user._id), id: String(user._id) };
+    }
+  } catch {
+    // Ignore invalid/expired token for optional auth
+  }
+  next();
+}

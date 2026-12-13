@@ -1,6 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { jobService } from "../integrated/services/jobService";
+import {
+  fetchMyBookings,
+  cancelBooking,
+  completeBooking,
+} from "../mentorship/services/api";
 
 const STATUS_CLASS = {
   Applied: "applied",
@@ -16,6 +21,18 @@ function StatusBadge({ status }) {
   return (
     <span className={`profile-status profile-status-${key}`}>
       {status || "Applied"}
+    </span>
+  );
+}
+
+function SessionStatusBadge({ status }) {
+  const key = ["confirmed", "completed", "rescheduled", "cancelled"].includes(status)
+    ? status
+    : "confirmed";
+  const label = key.charAt(0).toUpperCase() + key.slice(1);
+  return (
+    <span className={`profile-status profile-status-${key}`}>
+      {label}
     </span>
   );
 }
@@ -87,21 +104,99 @@ function ApplicationRow({ application }) {
   );
 }
 
+function BookingRow({ booking, roleView, busyId, onCancel, onComplete }) {
+  const id = booking._id || booking.id;
+  const counterparty = roleView === "candidate" ? booking.expertName : booking.studentName;
+  const initials = (counterparty || "M").trim().charAt(0).toUpperCase();
+  const isActive = booking.status === "confirmed" || booking.status === "rescheduled";
+
+  return (
+    <li className="profile-activity-row">
+      <div className="profile-activity-mark">{initials}</div>
+      <div className="profile-activity-copy">
+        <h3>
+          {booking.serviceType} with {counterparty}
+        </h3>
+        <p>
+          {roleView === "candidate"
+            ? `${booking.expertDesignation} at ${booking.expertCompany}`
+            : `Candidate: ${booking.studentEmail}${booking.studentPhone ? ` • ${booking.studentPhone}` : ""}`}
+          {` • ${booking.date} at ${booking.time}`}
+        </p>
+        <div className="profile-activity-tags">
+          <span>Free</span>
+          <span>{booking.durationMinutes} mins</span>
+          {booking.targetRole && <span>Goal: {booking.targetRole}</span>}
+          {booking.bookingReference && <span>#{booking.bookingReference}</span>}
+        </div>
+        <div className="profile-session-actions">
+          {isActive && booking.meetingLink && (
+            <a
+              href={booking.meetingLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-session-link"
+            >
+              Join Google Meet →
+            </a>
+          )}
+          {roleView === "mentor" && isActive && (
+            <button
+              type="button"
+              disabled={busyId === id}
+              onClick={() => onComplete(id)}
+              className="profile-session-btn complete"
+            >
+              Mark Completed
+            </button>
+          )}
+          {isActive && (
+            <button
+              type="button"
+              disabled={busyId === id}
+              onClick={() => onCancel(id)}
+              className="profile-session-btn cancel"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
+      <SessionStatusBadge status={booking.status} />
+    </li>
+  );
+}
+
 export default function ProfileActivity() {
   const [saved, setSaved] = useState([]);
   const [applications, setApplications] = useState([]);
-  const [tab, setTab] = useState("jobs");
+  const [candidateBookings, setCandidateBookings] = useState([]);
+  const [mentorBookings, setMentorBookings] = useState([]);
+  const [isMentor, setIsMentor] = useState(false);
+  const [tab, setTab] = useState("candidate-sessions");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     let active = true;
 
-    Promise.all([jobService.getSavedJobs(), jobService.getMyApplications()])
-      .then(([savedRes, applicationsRes]) => {
+    Promise.all([
+      jobService.getSavedJobs().catch(() => ({ data: [] })),
+      jobService.getMyApplications().catch(() => ({ data: [] })),
+      fetchMyBookings().catch(() => ({
+        candidateBookings: [],
+        mentorBookings: [],
+        isMentor: false,
+      })),
+    ])
+      .then(([savedRes, applicationsRes, bookingsRes]) => {
         if (!active) return;
         setSaved(savedRes?.data || []);
         setApplications(applicationsRes?.data || []);
+        setCandidateBookings(bookingsRes?.candidateBookings || []);
+        setMentorBookings(bookingsRes?.mentorBookings || []);
+        setIsMentor(Boolean(bookingsRes?.isMentor));
       })
       .catch((err) => {
         if (active) setError(err.message || "Could not load your activity.");
@@ -114,6 +209,40 @@ export default function ProfileActivity() {
       active = false;
     };
   }, []);
+
+  const handleCancel = async (id) => {
+    try {
+      setBusyId(id);
+      const updated = await cancelBooking(id);
+      setCandidateBookings((prev) =>
+        prev.map((b) => ((b._id || b.id) === id ? { ...b, ...updated } : b))
+      );
+      setMentorBookings((prev) =>
+        prev.map((b) => ((b._id || b.id) === id ? { ...b, ...updated } : b))
+      );
+    } catch (err) {
+      setError(err.message || "Could not cancel booking.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleComplete = async (id) => {
+    try {
+      setBusyId(id);
+      const updated = await completeBooking(id);
+      setMentorBookings((prev) =>
+        prev.map((b) => ((b._id || b.id) === id ? { ...b, ...updated } : b))
+      );
+      setCandidateBookings((prev) =>
+        prev.map((b) => ((b._id || b.id) === id ? { ...b, ...updated } : b))
+      );
+    } catch (err) {
+      setError(err.message || "Could not complete booking.");
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const savedJobs = useMemo(
     () => saved.filter((job) => job.employmentType !== "Internship"),
@@ -134,6 +263,8 @@ export default function ProfileActivity() {
   }, [applications]);
 
   const tabs = [
+    { id: "candidate-sessions", label: "Booked Sessions (Candidate)", count: candidateBookings.length },
+    { id: "mentor-sessions", label: "Mentor Sessions (Mentor)", count: mentorBookings.length },
     { id: "jobs", label: "Saved Jobs", count: savedJobs.length },
     { id: "internships", label: "Saved Internships", count: savedInternships.length },
     { id: "applications", label: "Applications", count: applications.length },
@@ -144,10 +275,10 @@ export default function ProfileActivity() {
       <div className="profile-activity-head">
         <div>
           <span>MY ACTIVITY</span>
-          <h2>Saved jobs &amp; applications</h2>
-          <p>Track what you have saved and the live status of every job you applied to.</p>
+          <h2>Mentorship sessions, saved jobs &amp; applications</h2>
+          <p>Track your booked mentorship sessions (as candidate and mentor), saved roles, and applications.</p>
         </div>
-        <Link to="/jobs">Browse more roles →</Link>
+        <Link to="/applications">Open full My Activity →</Link>
       </div>
 
       <div className="profile-activity-tabs" role="tablist">
@@ -167,9 +298,57 @@ export default function ProfileActivity() {
       </div>
 
       {loading ? (
-        <div className="profile-activity-state">Loading your saved jobs and applications…</div>
+        <div className="profile-activity-state">Loading your activity…</div>
       ) : error ? (
         <div className="profile-activity-state error">{error}</div>
+      ) : tab === "candidate-sessions" ? (
+        candidateBookings.length ? (
+          <ul className="profile-activity-list">
+            {candidateBookings.map((booking) => (
+              <BookingRow
+                key={booking._id || booking.id}
+                booking={booking}
+                roleView="candidate"
+                busyId={busyId}
+                onCancel={handleCancel}
+                onComplete={handleComplete}
+              />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="No booked mentorship sessions yet"
+            text="Book a free 1-on-1 mock interview or career guidance session with an industry mentor."
+            to="/mentorship"
+            action="Explore mentors"
+          />
+        )
+      ) : tab === "mentor-sessions" ? (
+        mentorBookings.length ? (
+          <ul className="profile-activity-list">
+            {mentorBookings.map((booking) => (
+              <BookingRow
+                key={booking._id || booking.id}
+                booking={booking}
+                roleView="mentor"
+                busyId={busyId}
+                onCancel={handleCancel}
+                onComplete={handleComplete}
+              />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title={isMentor ? "No candidate sessions booked yet" : "Not registered as a mentor yet"}
+            text={
+              isMentor
+                ? "When candidates book a free 1-on-1 session with you, it will appear here."
+                : "Apply as a mentor to host free mock interviews and career guidance sessions."
+            }
+            to={isMentor ? "/mentorship" : "/become-a-mentor"}
+            action={isMentor ? "View mentor directory" : "Become a Mentor"}
+          />
+        )
       ) : tab === "jobs" ? (
         savedJobs.length ? (
           <ul className="profile-activity-list">

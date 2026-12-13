@@ -46,9 +46,9 @@ export async function getExpertsStore({ search, domain, serviceType, priceRange 
       if (domain && domain !== 'all') query.domain = domain;
       if (serviceType && serviceType !== 'all') query['services.name'] = serviceType;
 
-      let experts = await Expert.find(query).sort({ featured: -1, rating: -1 });
+      const experts = await Expert.find(query).sort({ featured: -1, rating: -1 });
       if (priceRange && priceRange !== 'all') {
-        experts = experts.filter((expert) => {
+        return experts.filter((expert) => {
           const minPrice = Math.min(...expert.services.map((s) => s.priceINR));
           if (priceRange === 'under-200') return minPrice <= 200;
           if (priceRange === '200-300') return minPrice >= 200 && minPrice <= 300;
@@ -57,9 +57,7 @@ export async function getExpertsStore({ search, domain, serviceType, priceRange 
         });
       }
 
-      if (experts && experts.length > 0) {
-        return experts;
-      }
+      return experts;
     } catch (err) {
       console.warn('[DataStore] Mongo query failed, falling back to memory store:', err.message);
     }
@@ -115,56 +113,84 @@ export async function getExpertByIdStore(id) {
   );
 }
 
-export async function createExpertFromApplicationStore(app) {
-  const defaultServices = (app.servicesOffered || ['Mock Interview', 'Career Guidance']).map((srv) => {
-    let name = srv;
-    let durationMinutes = 60;
-    let priceINR = app.sessionFeeExpectation || 299;
-    let description = `${name} session with ${app.fullName} (${app.designation} at ${app.company}).`;
-
-    if (srv === 'Career Guidance') {
-      durationMinutes = 45;
-      priceINR = Math.max(149, Math.round(priceINR * 0.7));
-    } else if (srv === 'Resume Review') {
-      durationMinutes = 30;
-      priceINR = Math.max(99, Math.round(priceINR * 0.5));
-    } else if (srv === 'Advanced Technical Interview') {
-      durationMinutes = 60;
-      priceINR = Math.round(priceINR * 1.3);
+export async function getExpertsByUserStore({ userId, email }) {
+  const normalizedEmail = email ? email.trim().toLowerCase() : '';
+  if (isDbConnected()) {
+    try {
+      const orClauses = [];
+      if (userId) orClauses.push({ userId });
+      if (normalizedEmail) orClauses.push({ email: normalizedEmail });
+      if (orClauses.length === 0) return [];
+      return await Expert.find({ $or: orClauses });
+    } catch (err) {
+      console.warn('[DataStore] Mongo getExpertsByUserStore failed, fallback to memory:', err.message);
     }
+  }
+
+  return memoryExperts.filter(
+    (e) =>
+      (userId && String(e.userId) === String(userId)) ||
+      (normalizedEmail && String(e.email || '').toLowerCase() === normalizedEmail)
+  );
+}
+
+export async function createExpertFromApplicationStore(app) {
+  const serviceList = app.servicesOffered?.length
+    ? app.servicesOffered
+    : ['Mock Interview', 'Career Guidance'];
+
+  const defaultServices = serviceList.map((srv) => {
+    let durationMinutes = 60;
+    if (srv === 'Career Guidance') durationMinutes = 45;
+    else if (srv === 'Resume Review') durationMinutes = 30;
 
     return {
-      name,
+      name: srv,
       durationMinutes,
-      priceINR,
-      description,
-      agenda: ['Introduction & Calibration', 'Main Evaluation / Problem Solving', 'Actionable Feedback & Roadmap'],
+      priceINR: 0,
+      description: `${srv} session with ${app.fullName} (${app.designation} at ${app.company}).`,
+      agenda: ['Introduction & Calibration', 'Main Evaluation / Discussion', 'Actionable Feedback & Next Steps'],
     };
   });
 
   const avatarGradients = ['bg-orange-500', 'bg-blue-600', 'bg-emerald-600', 'bg-purple-600', 'bg-rose-500', 'bg-amber-600'];
   const randomBg = avatarGradients[Math.floor(Math.random() * avatarGradients.length)];
 
+  const formatYMD = (daysAhead) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    return d.toISOString().slice(0, 10);
+  };
+
   const upcomingSlots = [
-    { date: '2026-11-06', times: ['10:00 AM', '03:00 PM', '07:00 PM'] },
-    { date: '2026-11-07', times: ['11:30 AM', '04:00 PM', '08:00 PM'] },
-    { date: '2026-11-08', times: ['02:00 PM', '06:30 PM'] },
+    { date: formatYMD(1), times: ['10:00 AM', '03:00 PM', '07:00 PM'] },
+    { date: formatYMD(2), times: ['11:30 AM', '04:00 PM', '08:00 PM'] },
+    { date: formatYMD(3), times: ['02:00 PM', '06:30 PM'] },
   ];
+
+  const bioText = app.bio || app.motivation || `${app.designation} at ${app.company} with ${app.experienceYears}+ years of experience.`;
+  const skillsList =
+    Array.isArray(app.skills) && app.skills.length > 0
+      ? app.skills
+      : [app.domain, app.designation, '1:1 Mentorship', 'Interview Prep'].filter(Boolean);
 
   const expertData = {
     userId: app.applicant || undefined,
+    email: app.email ? app.email.trim().toLowerCase() : undefined,
+    linkedinUrl: app.linkedinUrl || undefined,
+    resumePath: app.resumePath || undefined,
     name: app.fullName,
     designation: app.designation,
     company: app.company,
     avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(app.fullName)}&background=FF7A00&color=fff&size=256`,
     avatarBg: randomBg,
-    experienceYears: app.experienceYears || 2,
+    experienceYears: Number(app.experienceYears) || 0,
     domain: app.domain || 'Software Engineering',
-    skills: [app.domain, app.designation, '1:1 Mentorship', 'Interview Prep'],
-    bio: app.motivation || `${app.designation} at ${app.company} with ${app.experienceYears}+ years of experience.`,
+    skills: skillsList,
+    bio: bioText,
     about: [
       `Professional ${app.designation} at ${app.company}. Verified mentor on CareerHub.`,
-      app.motivation,
+      bioText,
     ],
     rating: 5.0,
     reviewCount: 0,
@@ -178,11 +204,18 @@ export async function createExpertFromApplicationStore(app) {
 
   if (isDbConnected()) {
     try {
-      const existing = await Expert.findOne({ name: app.fullName, company: app.company });
+      const orMatches = [{ name: app.fullName, company: app.company }];
+      if (expertData.email) orMatches.unshift({ email: expertData.email });
+      if (expertData.userId) orMatches.unshift({ userId: expertData.userId });
+
+      const existing = await Expert.findOne({ $or: orMatches });
       if (existing) {
-        existing.isApproved = true;
-        existing.isActive = true;
-        existing.services = defaultServices;
+        Object.assign(existing, {
+          ...expertData,
+          rating: existing.rating ?? 5.0,
+          reviewCount: existing.reviewCount ?? 0,
+          reviews: existing.reviews ?? [],
+        });
         await existing.save();
         console.log(`[DataStore] Updated existing expert profile in MongoDB for ${app.fullName}`);
         return existing;
@@ -265,7 +298,24 @@ export async function getBookingsStore(filter = {}) {
     }
   }
 
-  return [...memoryBookings];
+  return memoryBookings.filter((b) => {
+    if (filter.$or && Array.isArray(filter.$or)) {
+      return filter.$or.some((cond) => {
+        if (cond.student !== undefined) return String(b.student) === String(cond.student);
+        if (cond.studentEmail !== undefined) {
+          return String(b.studentEmail || '').toLowerCase() === String(cond.studentEmail).toLowerCase();
+        }
+        return false;
+      });
+    }
+    if (filter.expert && filter.expert.$in) {
+      return filter.expert.$in.map(String).includes(String(b.expert));
+    }
+    if (filter.expert) {
+      return String(b.expert) === String(filter.expert);
+    }
+    return true;
+  });
 }
 
 export async function getBookingByIdStore(id) {

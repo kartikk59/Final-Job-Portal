@@ -8,9 +8,7 @@ interface ExpertCardProps {
 export function ExpertCard({ expert }: ExpertCardProps) {
   const expertId = expert._id || expert.id;
   const services = expert.services || [];
-  const cheapestService =
-    [...services].sort((a, b) => a.priceINR - b.priceINR)[0] || services[0] || { priceINR: 299, durationMinutes: 60 };
-  const minPrice = cheapestService.priceINR;
+  const primaryService = services[0] || { durationMinutes: 60 };
 
   return (
     <div className="group bg-white/80 backdrop-blur-lg rounded-2xl border border-white/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(255,122,0,0.12)] hover:border-orange-200/80 transition-all duration-200 flex flex-col justify-between overflow-hidden">
@@ -27,7 +25,7 @@ export function ExpertCard({ expert }: ExpertCardProps) {
             {expert.featured && (
               <span
                 title="Featured Top Mentor"
-                className="absolute -bottom-1 -right-1 bg-gradient-to-tr from-[#FF7A00] to-[#FFB066] text-white p-1 rounded-full text-[10px] shadow-xs"
+                className="badge-orange-step absolute -bottom-1 -right-1 p-1 rounded-full text-[10px] shadow-xs"
               >
                 ★
               </span>
@@ -102,26 +100,24 @@ export function ExpertCard({ expert }: ExpertCardProps) {
         </div>
       </div>
 
-      {/* Card Footer: Pricing & CTAs */}
+      {/* Card Footer: Free Session Info & CTAs */}
       <div className="bg-white/60 border-t border-white/80 px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">
-            Starts at
-          </div>
-          <div className="text-base font-extrabold text-gray-950">
-            ₹{minPrice.toLocaleString("en-IN")}
-            <span className="text-xs font-normal text-gray-500 ml-1">
-              / {cheapestService.durationMinutes}m
-            </span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Free 1-on-1 Session
+          </span>
+          <div className="text-[11px] text-gray-500 mt-1">
+            {primaryService.durationMinutes} mins • Online Meet
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             to={`/mentorship/${expertId}/book`}
-            className="inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold text-white bg-[#FF7A00] hover:bg-[#e66e00] rounded-full transition-all shadow-xs shadow-orange-500/20 active:scale-95"
+            className="btn-orange-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full active:scale-95"
           >
-            <span>Book</span>
+            <span>Book Session</span>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
