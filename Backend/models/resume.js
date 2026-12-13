@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 
+const RESUME_TEMPLATES = ["classic", "modern", "minimal", "compact", "timeline"];
+
 const educationItemSchema = new mongoose.Schema(
   {
     college: { type: String, trim: true, default: "" },
@@ -53,6 +55,11 @@ const resumeSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    template: {
+      type: String,
+      enum: RESUME_TEMPLATES,
+      default: "classic",
+    },
     fullName: { type: String, trim: true, default: "" },
     email: { type: String, trim: true, default: "" },
     phone: { type: String, trim: true, default: "" },
@@ -98,6 +105,9 @@ const resumeSchema = new mongoose.Schema(
 resumeSchema.methods.toSafeJSON = function toSafeJSON() {
   return {
     id: this._id,
+    template: RESUME_TEMPLATES.includes(this.template)
+      ? this.template
+      : "classic",
     fullName: this.fullName || "",
     email: this.email || "",
     phone: this.phone || "",
@@ -118,3 +128,4 @@ resumeSchema.methods.toSafeJSON = function toSafeJSON() {
 };
 
 module.exports = mongoose.model("Resume", resumeSchema);
+module.exports.RESUME_TEMPLATES = RESUME_TEMPLATES;

@@ -1,5 +1,6 @@
 const express = require("express");
 const Resume = require("../models/resume");
+const { RESUME_TEMPLATES } = Resume;
 const { requireAuth, requireRole } = require("../middleware/authMiddleware");
 
 const router = express.Router();
@@ -94,6 +95,19 @@ function sanitizeResumePayload(body) {
   }
 
   const data = {};
+
+  if (body.template === undefined || body.template === null || body.template === "") {
+    data.template = "classic";
+  } else if (
+    typeof body.template !== "string" ||
+    !RESUME_TEMPLATES.includes(body.template.trim())
+  ) {
+    const err = new Error("Invalid resume template.");
+    err.statusCode = 400;
+    throw err;
+  } else {
+    data.template = body.template.trim();
+  }
 
   for (const field of PERSONAL_FIELDS) {
     data[field] = readTrimmedString(body[field], field);
