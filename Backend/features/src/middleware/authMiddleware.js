@@ -11,6 +11,12 @@ export const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.userId);
     if (!user) return res.status(401).json({ success: false, message: 'User no longer exists.' });
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been deactivated. Please contact an administrator.',
+      });
+    }
     const safeUser = user.toSafeJSON();
     req.user = { ...safeUser, id: String(user._id), _id: String(user._id) };
     next();

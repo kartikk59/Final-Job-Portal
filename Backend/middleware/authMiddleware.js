@@ -14,12 +14,18 @@ async function requireAuth(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findById(decoded.userId).select(
-      "_id name email college dob role phone pronouns location currentAddress permanentAddress headline professionalSummary degree fieldOfStudy graduationYear currentTitle currentOrganization yearsExperience"
+      "_id name email college dob role isActive recruiterVerificationStatus createdAt phone pronouns location currentAddress permanentAddress headline professionalSummary degree fieldOfStudy graduationYear currentTitle currentOrganization yearsExperience"
     );
 
     if (!user) {
       return res.status(401).json({
         message: "User no longer exists",
+      });
+    }
+
+    if (user.isActive === false) {
+      return res.status(403).json({
+        message: "Your account has been deactivated. Please contact an administrator.",
       });
     }
 
