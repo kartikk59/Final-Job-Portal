@@ -81,3 +81,23 @@
   border-radius: 999px;
   background: rgba(255, 122, 0, 0.12);
 }
+
+/* Solid pill controls so buttons stay visible over the photo background. */
+.pill-solid {
+  background: #ffffff;
+  color: #c2410c;
+  border: 1px solid #e7e2dc;
+  box-shadow: 0 6px 16px rgba(180, 90, 30, 0.12);
+}
+
+.pill-solid:hover {
+  background: #f7f4f1;
+}
+
+.pill-solid-active {
+  background: linear-gradient(90deg, #f47b2a 0%, #d9480f 100%);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 10px 22px rgba(217, 72, 15, 0.3);
+}
+

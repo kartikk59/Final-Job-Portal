@@ -13,11 +13,11 @@ export default function FilterBar({
       {/* Filters Left */}
       <div className="flex flex-wrap items-center gap-2">
         {/* Filters Badge Button */}
-        <div className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-[#F47B2A] to-[#D9480F] text-white shadow-[0_10px_22px_rgba(217,72,15,0.3)]">
+        <div className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-orange-500 text-white shadow-md">
           <SlidersHorizontal className="w-3.5 h-3.5" />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-[rgba(255,255,255,0.28)] text-white text-[10px] flex items-center justify-center font-bold">
+            <span className="w-4 h-4 rounded-full bg-white/50 text-white text-[10px] flex items-center justify-center font-bold">
               {activeFilterCount}
             </span>
           )}
@@ -28,7 +28,7 @@ export default function FilterBar({
           <select
             value={filters.workMode || ''}
             onChange={(e) => onChangeFilter('workMode', e.target.value)}
-            className="appearance-none bg-[rgba(255,255,255,0.62)] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px] text-[#C2410C] text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 hover:bg-white/80 focus:outline-none cursor-pointer shadow-xs"
+            className="appearance-none pill-solid text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 focus:outline-none cursor-pointer"
           >
             <option value="">Work Mode</option>
             <option value="Remote">Remote</option>
@@ -44,7 +44,7 @@ export default function FilterBar({
             <select
               value={filters.employmentType || ''}
               onChange={(e) => onChangeFilter('employmentType', e.target.value)}
-              className="appearance-none bg-[rgba(255,255,255,0.62)] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px] text-[#C2410C] text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 hover:bg-white/80 focus:outline-none cursor-pointer shadow-xs"
+              className="appearance-none pill-solid text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 focus:outline-none cursor-pointer"
             >
               <option value="">Type</option>
               <option value="Internship">Internship</option>
@@ -60,7 +60,7 @@ export default function FilterBar({
           <select
             value={filters.location || ''}
             onChange={(e) => onChangeFilter('location', e.target.value)}
-            className="appearance-none bg-[rgba(255,255,255,0.62)] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px] text-[#C2410C] text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 hover:bg-white/80 focus:outline-none cursor-pointer shadow-xs"
+            className="appearance-none pill-solid text-xs font-semibold rounded-full pl-3.5 pr-8 py-2 focus:outline-none cursor-pointer"
           >
             <option value="">Location</option>
             <option value="Work from Home">Work from Home</option>
@@ -76,7 +76,7 @@ export default function FilterBar({
         {activeFilterCount > 0 && (
           <button
             onClick={onResetFilters}
-            className="flex items-center gap-1 text-xs text-[#9A3412] hover:text-[#F26A21] font-semibold px-3 py-1.5 rounded-full hover:bg-[rgba(242,106,33,0.13)] transition-colors"
+            className="flex items-center gap-1 text-xs text-orange-600 hover:bg-orange-50 font-semibold px-3 py-1.5 rounded-full transition-colors"
           >
             <X className="w-3.5 h-3.5" />
             Clear all
@@ -91,7 +91,7 @@ export default function FilterBar({
           <select
             value={filters.sort || 'newest'}
             onChange={(e) => onChangeFilter('sort', e.target.value)}
-            className="appearance-none bg-[rgba(255,255,255,0.62)] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px] text-[#C2410C] text-xs font-semibold rounded-full pl-9 pr-8 py-2 hover:bg-white/80 focus:outline-none cursor-pointer shadow-xs"
+            className="appearance-none pill-solid text-xs font-semibold rounded-full pl-9 pr-8 py-2 focus:outline-none cursor-pointer"
           >
             <option value="newest">Sort By: Newest</option>
             <option value="deadline">Approaching Deadline</option>

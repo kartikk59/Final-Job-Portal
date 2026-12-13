@@ -34,6 +34,28 @@ const jobApplicationSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Resume link or file is required'],
     },
+    collegeName: {
+      type: String,
+      required: [true, 'College name is required'],
+      trim: true,
+    },
+    degree: {
+      type: String,
+      required: [true, 'Degree is required'],
+      trim: true,
+    },
+    startYear: {
+      type: Number,
+      required: [true, 'Degree start year is required'],
+      min: [1980, 'Start year is not valid'],
+      max: [2100, 'Start year is not valid'],
+    },
+    endYear: {
+      type: Number,
+      required: [true, 'Degree end year is required'],
+      min: [1980, 'End year is not valid'],
+      max: [2100, 'End year is not valid'],
+    },
     coverLetter: {
       type: String,
       default: '',

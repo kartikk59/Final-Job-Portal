@@ -65,6 +65,14 @@ export default function ApplicationsPage() {
             Not Selected
           </span>
         );
+      case 'Accepted':
+        return (
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <CheckCircle2 className="w-3 h-3" />
+            Accepted
+          </span>
+        );
+      case 'Applied':
       default:
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
@@ -149,6 +157,13 @@ export default function ApplicationsPage() {
                       year: 'numeric',
                     })}
                   </p>
+
+                  {(app.degree || app.collegeName) && (
+                    <p className="text-xs text-slate-500 mt-1">
+                      {[app.degree, app.collegeName].filter(Boolean).join(' • ')}
+                      {app.startYear && app.endYear ? ` (${app.startYear}–${app.endYear})` : ''}
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-600">
                     <span>

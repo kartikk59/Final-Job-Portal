@@ -334,12 +334,33 @@ export const applyForJob = async (req, res, next) => {
   try {
     const jobId = req.params.id;
     const userId = req.user.id;
-    const { fullName, email, phone, resumeUrl, coverLetter, portfolioUrl } = req.body;
+    const {
+      fullName,
+      email,
+      phone,
+      resumeUrl,
+      collegeName,
+      degree,
+      startYear,
+      endYear,
+      coverLetter,
+      portfolioUrl,
+    } = req.body;
 
-    if (!fullName || !email || !phone || !resumeUrl) {
+    if (!fullName || !email || !phone || !resumeUrl || !collegeName || !degree || !startYear || !endYear) {
       return res.status(400).json({
         success: false,
-        message: 'Full name, email, phone number, and resume are required to apply',
+        message:
+          'Full name, email, phone number, resume, college name, degree, and study years are required to apply',
+      });
+    }
+
+    const start = Number(startYear);
+    const end = Number(endYear);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 1980 || end < start) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid start year and end year for your degree',
       });
     }
 
@@ -360,6 +381,10 @@ export const applyForJob = async (req, res, next) => {
         email,
         phone,
         resumeUrl,
+        collegeName,
+        degree,
+        startYear: start,
+        endYear: end,
         coverLetter: coverLetter || '',
         portfolioUrl: portfolioUrl || '',
         status: 'Applied',
@@ -389,6 +414,10 @@ export const applyForJob = async (req, res, next) => {
       email,
       phone,
       resumeUrl,
+      collegeName,
+      degree,
+      startYear: start,
+      endYear: end,
       coverLetter: coverLetter || '',
       portfolioUrl: portfolioUrl || '',
       status: 'Applied',

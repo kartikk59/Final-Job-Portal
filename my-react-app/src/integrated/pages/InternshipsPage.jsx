@@ -203,7 +203,7 @@ export default function InternshipsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Internships by title, skills, or company..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[rgba(255,255,255,0.85)] bg-[rgba(255,255,255,0.62)] backdrop-blur-[18px] text-xs font-medium text-[#1E1B3A] placeholder:text-[#5B5568]/60 focus:outline-none focus:ring-2 focus:ring-[#F47B2A]/30 shadow-[0_10px_28px_rgba(180,90,30,0.1)]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 bg-white text-xs font-medium text-[#1E1B3A] placeholder:text-[#5B5568]/60 focus:outline-none focus:ring-2 focus:ring-[#F47B2A]/30 shadow-sm"
             />
           </div>
         )}
@@ -211,7 +211,7 @@ export default function InternshipsPage() {
 
       {/* Page Title & Subtitle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
+        <div className="bg-white/90 backdrop-blur-[20px] rounded-[26px] border border-[rgba(255,255,255,0.9)] shadow-[0_16px_40px_rgba(180,90,30,0.16)] p-5 sm:p-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(242,106,33,0.13)] border border-[rgba(242,106,33,0.3)] text-[#9A3412] text-[11px] font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Student Internship Opportunities</span>
@@ -252,15 +252,7 @@ export default function InternshipsPage() {
             </Link>
           )}
 
-          {activeTab === 'all' && (
-            <button
-              onClick={() => setAlertModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[rgba(242,106,33,0.45)] bg-[rgba(255,255,255,0.7)] hover:bg-white text-xs font-semibold text-[#9A3412] shadow-xs transition-colors"
-            >
-              <Bell className="w-3.5 h-3.5 text-[#E8590C]" />
-              <span>Set Alert</span>
-            </button>
-          )}
+          
         </div>
       </div>
 
@@ -270,8 +262,8 @@ export default function InternshipsPage() {
           onClick={() => setActiveTab('all')}
           className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
             activeTab === 'all'
-              ? 'bg-gradient-to-r from-[#F47B2A] to-[#D9480F] text-white shadow-[0_10px_22px_rgba(217,72,15,0.3)]'
-              : 'bg-[rgba(255,255,255,0.62)] hover:bg-white/80 text-[#C2410C] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px]'
+              ? 'pill-solid-active'
+              : 'pill-solid'
           }`}
         >
           <Briefcase className="w-3.5 h-3.5" />
@@ -279,8 +271,8 @@ export default function InternshipsPage() {
           <span
             className={`text-[10px] px-1.5 py-0.2 rounded-full ${
               activeTab === 'all'
-                ? 'bg-[rgba(255,255,255,0.28)] text-white'
-                : 'bg-[rgba(30,27,58,0.07)] text-[#5B5568]'
+                ? 'bg-white/50 text-white'
+                : 'bg-gray-100 text-gray-600'
             }`}
           >
             {totalCount}
@@ -291,8 +283,8 @@ export default function InternshipsPage() {
           onClick={() => setActiveTab('saved')}
           className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
             activeTab === 'saved'
-              ? 'bg-gradient-to-r from-[#F47B2A] to-[#D9480F] text-white shadow-[0_10px_22px_rgba(217,72,15,0.3)]'
-              : 'bg-[rgba(255,255,255,0.62)] hover:bg-white/80 text-[#C2410C] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px]'
+              ? 'pill-solid-active'
+              : 'pill-solid'
           }`}
         >
           <Heart className="w-3.5 h-3.5 fill-current" />
@@ -310,28 +302,7 @@ export default function InternshipsPage() {
           )}
         </button>
 
-        <button
-          onClick={() => setActiveTab('applications')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
-            activeTab === 'applications'
-              ? 'bg-gradient-to-r from-[#F47B2A] to-[#D9480F] text-white shadow-[0_10px_22px_rgba(217,72,15,0.3)]'
-              : 'bg-[rgba(255,255,255,0.62)] hover:bg-white/80 text-[#C2410C] border border-[rgba(255,255,255,0.85)] backdrop-blur-[14px]'
-          }`}
-        >
-          <FileCheck2 className="w-3.5 h-3.5" />
-          <span>My Applications</span>
-          {applications.length > 0 && (
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                activeTab === 'applications'
-                  ? 'bg-[rgba(255,255,255,0.28)] text-white'
-                  : 'bg-[rgba(30,27,58,0.07)] text-[#5B5568]'
-              }`}
-            >
-              {applications.length}
-            </span>
-          )}
-        </button>
+      
       </div>
 
       {/* TAB 1: ALL INTERNSHIPS */}
