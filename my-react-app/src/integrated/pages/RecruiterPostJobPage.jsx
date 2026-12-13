@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { PlusCircle, Building2, Briefcase, Calendar, Check, Home, ChevronRight, Sparkles } from 'lucide-react';
+import { PlusCircle, Home, ChevronRight, Sparkles, Clock, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 import { jobService } from '../services/jobService';
@@ -32,8 +32,25 @@ export default function RecruiterPostJobPage() {
 
   const [submitting, setSubmitting] = useState(false);
 
+  const verificationStatus =
+    user?.role === 'recruiter'
+      ? user?.recruiterVerificationStatus || 'approved'
+      : 'approved';
+  const isPendingVerification = verificationStatus === 'pending';
+  const isRejectedVerification = verificationStatus === 'rejected';
+  const isVerificationBlocked = isPendingVerification || isRejectedVerification;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (isPendingVerification) {
+      showToast('Your recruiter account is pending admin verification. Admin approval is required.', 'error');
+      return;
+    }
+    if (isRejectedVerification) {
+      showToast('Your recruiter verification request was rejected. You cannot post listings.', 'error');
+      return;
+    }
 
     if (!formData.title.trim() || !formData.companyName.trim() || !formData.description.trim()) {
       showToast('Title, company name, and description are required', 'error');
@@ -121,6 +138,30 @@ export default function RecruiterPostJobPage() {
           >
             Switch to Recruiter
           </button>
+        </div>
+      )}
+
+      {isPendingVerification && (
+        <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-3 text-xs">
+          <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Your recruiter account is pending admin verification.</p>
+            <p className="mt-1 text-amber-700">
+              Admin approval is required before you can publish new jobs or internships. Please check back once an administrator reviews your account.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isRejectedVerification && (
+        <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 text-xs">
+          <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Recruiter verification rejected.</p>
+            <p className="mt-1 text-rose-700">
+              Your account is not approved to post new jobs or internships. Please contact a CareerHub administrator if you need assistance.
+            </p>
+          </div>
         </div>
       )}
 
@@ -337,7 +378,7 @@ export default function RecruiterPostJobPage() {
             </Link>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isVerificationBlocked}
               className="px-6 py-2.5 rounded-xl font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/20 transition-all disabled:opacity-50"
             >
               {submitting ? 'Publishing Opening...' : 'Publish Opening'}

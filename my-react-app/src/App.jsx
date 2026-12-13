@@ -14,6 +14,12 @@ import RecruiterPostJobPage from "./integrated/pages/RecruiterPostJobPage";
 import MentorshipPage from "./mentorship/pages/MentorshipPage";
 import BookSessionPage from "./mentorship/pages/BookSessionPage";
 import ResumeBuilderPage from "./pages/ResumeBuilderPage";
+import AdminLayout from "./admin/components/AdminLayout";
+import AdminDashboard from "./admin/pages/AdminDashboard";
+import AdminUsers from "./admin/pages/AdminUsers";
+import AdminJobs from "./admin/pages/AdminJobs";
+import AdminRecruiters from "./admin/pages/AdminRecruiters";
+import AdminResources from "./admin/pages/AdminResources";
 import "./mentorship.css";
 import "./integrated.css";
 import "./App.css";
@@ -21,6 +27,7 @@ import "./site-glass.css";
 import "./integrated-overrides.css";
 import "./profile.css";
 import "./resume-builder.css";
+import "./admin/admin.css";
 
 const categories = [["Internships", "💼"], ["Jobs", "🔎"], ["Competitions", "🏆"], ["Mock Tests", "🧩"], ["Mock Interviews", "🧑‍💻"], ["Hackathons", "⌨️"], ["Mentorships", "🤝"]];
 
@@ -36,8 +43,12 @@ function AppRoutes() {
   let page = <CandidateHome go={go} />;
   if (path === "/login") page = <Guest user={user} loading={loading} go={go}><Login go={go}/></Guest>;
   if (path === "/signup") page = <Guest user={user} loading={loading} go={go}><Signup go={go}/></Guest>;
-  if (path === "/recruiter") page = <Protected user={user} loading={loading} allow="recruiter" go={go}><Dashboard type="recruiter"/></Protected>;
-  if (path === "/admin") page = <Protected user={user} loading={loading} allow="admin" go={go}><Dashboard type="admin"/></Protected>;
+  if (path === "/recruiter") page = <Protected user={user} loading={loading} allow="recruiter" go={go}><Dashboard type="recruiter" go={go}/></Protected>;
+  if (path === "/admin") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout go={go}><AdminDashboard/></AdminLayout></Protected>;
+  if (path === "/admin/users") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout go={go}><AdminUsers/></AdminLayout></Protected>;
+  if (path === "/admin/jobs") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout go={go}><AdminJobs/></AdminLayout></Protected>;
+  if (path === "/admin/recruiters") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout go={go}><AdminRecruiters/></AdminLayout></Protected>;
+  if (path === "/admin/resources") page = <Protected user={user} loading={loading} allow="admin" go={go}><AdminLayout go={go}><AdminResources/></AdminLayout></Protected>;
   if (path === "/profile") page = <Protected user={user} loading={loading} allow="candidate" go={go}><Profile go={go}/></Protected>;
   if (path === "/resume-builder") page = <Protected user={user} loading={loading} allow="candidate" go={go}><SitePage go={go}><ResumeBuilderPage go={go}/></SitePage></Protected>;
   if (path === "/jobs") page = <SitePage go={go}><JobsPage/></SitePage>;
@@ -94,7 +105,45 @@ function Signup({ go }) { const { signup } = useAuth(); const [role, setRole] = 
 function AuthPage({ title, sub, children }) { return <main className="auth-page"><section className="auth-card"><div className="auth-logo">◐ Career<span>Hub</span></div><h1>{title}</h1><p>{sub}</p>{children}</section></main>; }
 function RoleButtons({ role, setRole, admin = false }) { return <div className="role-buttons">{["candidate", "recruiter", ...(admin ? ["admin"] : [])].map((item) => <button type="button" className={role === item ? "selected" : ""} onClick={() => setRole(item)} key={item}>{item}</button>)}</div>; }
 function Input({ label, type = "text", value, setValue }) { return <label>{label}<input type={type} value={value} onChange={(event) => setValue(event.target.value)} required minLength={type === "password" ? 8 : undefined}/></label>; }
-function Dashboard({ type }) { const { user } = useAuth(); return <main className="dashboard"><h1>{type === "admin" ? "Admin dashboard" : `Hello, ${user.name}`}</h1><p>You are signed in as a {type}. This page is protected by your JWT session.</p></main>; }
+function Dashboard({ type, go }) {
+  const { user, logout } = useAuth();
+  const verificationStatus = user?.recruiterVerificationStatus || "approved";
+  async function signOut() { try { await logout(); } finally { go?.("/"); } }
+  return <main className="dashboard">
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+      <div>
+        <h1>{`Hello, ${user.name}`}</h1>
+        <p>You are signed in as a {type}. This page is protected by your JWT session.</p>
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        {type === "recruiter" && verificationStatus === "approved" && (
+          <button type="button" className="orange-button" onClick={() => go?.("/recruiter/jobs/new")}>Post a Job / Internship</button>
+        )}
+        <button type="button" className="logout" onClick={signOut}>Log out</button>
+      </div>
+    </div>
+    {type === "recruiter" && (
+      <div className={`recruiter-status-card ${verificationStatus}`}>
+        <div>
+          <strong>
+            {verificationStatus === "pending"
+              ? "Your recruiter account is pending admin verification."
+              : verificationStatus === "rejected"
+              ? "Your recruiter verification request was rejected."
+              : "Your recruiter account is verified and approved."}
+          </strong>
+          <p style={{ margin: "6px 0 0", fontSize: 14 }}>
+            {verificationStatus === "pending"
+              ? "Admin approval is required before you can post new jobs or internships."
+              : verificationStatus === "rejected"
+              ? "You cannot post new jobs or internships. Please contact an administrator for assistance."
+              : "You can post and manage job and internship openings for CareerHub candidates."}
+          </p>
+        </div>
+      </div>
+    )}
+  </main>;
+}
 function Profile({ go }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState(user);
