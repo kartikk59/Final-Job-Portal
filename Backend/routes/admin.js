@@ -259,6 +259,20 @@ router.put("/jobs/:id", async (req, res) => {
       }
     }
 
+    if (Array.isArray(body.skills)) {
+      updates.skills = body.skills
+        .map((s) => String(s || "").trim())
+        .filter(Boolean);
+    }
+
+    if (body.deadline) {
+      const parsedDeadline = new Date(body.deadline);
+      if (Number.isNaN(parsedDeadline.getTime())) {
+        return res.status(400).json({ message: "Invalid deadline date." });
+      }
+      updates.deadline = parsedDeadline;
+    }
+
     if (body.stipendOrSalary && typeof body.stipendOrSalary === "object") {
       updates.stipendOrSalary = {
         min: Number(body.stipendOrSalary.min) || 0,
@@ -319,11 +333,15 @@ router.delete("/jobs/:id", async (req, res) => {
 router.get("/resources", async (req, res) => {
   try {
     const { Resource, RESOURCE_CATEGORIES } = await loadFeatureModels();
-    const { search = "", category = "all" } = req.query;
+    const { search = "", category = "all", resourceType = "all" } = req.query;
     const query = {};
 
     if (category && category !== "all" && category !== "All") {
       query.category = category;
+    }
+
+    if (resourceType && resourceType !== "all" && resourceType !== "All") {
+      query.resourceType = resourceType;
     }
 
     if (typeof search === "string" && search.trim()) {
