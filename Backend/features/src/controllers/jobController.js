@@ -170,6 +170,22 @@ export const getJobById = async (req, res, next) => {
  */
 export const createJob = async (req, res, next) => {
   try {
+    if (req.user?.role === 'recruiter') {
+      const verificationStatus = req.user.recruiterVerificationStatus || 'approved';
+      if (verificationStatus === 'pending') {
+        return res.status(403).json({
+          success: false,
+          message: 'Your recruiter account is pending admin verification. Admin approval is required before posting jobs or internships.',
+        });
+      }
+      if (verificationStatus === 'rejected') {
+        return res.status(403).json({
+          success: false,
+          message: 'Your recruiter verification request was rejected. You cannot post jobs or internships.',
+        });
+      }
+    }
+
     const jobData = {
       ...req.body,
       postedBy: req.user?.id || 'recruiter_default_1',

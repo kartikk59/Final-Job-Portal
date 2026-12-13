@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const ROLES = ["candidate", "recruiter", "admin"];
+const RECRUITER_VERIFICATION_STATUSES = ["pending", "approved", "rejected"];
 
 const userSchema = new mongoose.Schema(
   {
@@ -48,18 +49,28 @@ const userSchema = new mongoose.Schema(
       required: true,
       default: "candidate",
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    recruiterVerificationStatus: {
+      type: String,
+      enum: RECRUITER_VERIFICATION_STATUSES,
+    },
   },
   { timestamps: true }
 );
 
 userSchema.methods.toSafeJSON = function toSafeJSON() {
-  return {
+  const safe = {
     id: this._id,
     name: this.name,
     email: this.email,
     college: this.college,
     dob: this.dob,
     role: this.role,
+    isActive: this.isActive !== false,
+    createdAt: this.createdAt,
     phone: this.phone || "",
     pronouns: this.pronouns || "",
     location: this.location || "",
@@ -74,7 +85,16 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     currentOrganization: this.currentOrganization || "",
     yearsExperience: this.yearsExperience || "",
   };
+  if (this.role === "recruiter") {
+    safe.recruiterVerificationStatus = RECRUITER_VERIFICATION_STATUSES.includes(
+      this.recruiterVerificationStatus
+    )
+      ? this.recruiterVerificationStatus
+      : "approved";
+  }
+  return safe;
 };
 
 module.exports = mongoose.model("User", userSchema);
 module.exports.ROLES = ROLES;
+module.exports.RECRUITER_VERIFICATION_STATUSES = RECRUITER_VERIFICATION_STATUSES;

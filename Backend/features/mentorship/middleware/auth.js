@@ -16,6 +16,12 @@ export async function authenticateUser(req, res, next) {
     if (!user) {
       return res.status(401).json({ success: false, message: 'Your account could not be found.' });
     }
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been deactivated. Please contact an administrator.',
+      });
+    }
 
     const safeUser = user.toSafeJSON();
     req.user = { ...safeUser, _id: String(user._id), id: String(user._id) };

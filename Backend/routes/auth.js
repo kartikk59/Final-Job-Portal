@@ -97,6 +97,7 @@ router.post("/signup", async (req, res) => {
       dob: parsedDob,
       password: await bcrypt.hash(password, 12),
       role,
+      ...(role === "recruiter" ? { recruiterVerificationStatus: "pending" } : {}),
     });
 
     setSessionCookie(res, user);
@@ -144,6 +145,12 @@ router.post("/login", async (req, res) => {
     if (user.role !== role) {
       return res.status(403).json({
         message: `This account is registered as a ${user.role}. Please log in with that role.`,
+      });
+    }
+
+    if (user.isActive === false) {
+      return res.status(403).json({
+        message: "Your account has been deactivated. Please contact an administrator.",
       });
     }
 

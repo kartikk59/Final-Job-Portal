@@ -86,6 +86,351 @@
   font-weight: 700;
 }
 
+/* Template Selector Card */
+.rb-template-selector-card {
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 12px 35px rgba(67, 43, 26, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.rb-template-selector-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.rb-template-selector-head h2 {
+  margin: 0;
+  color: #202633;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rb-template-selector-head p {
+  margin: 4px 0 0;
+  color: #69717c;
+  font-size: 13px;
+}
+
+.rb-template-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rb-tpl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease,
+    box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.rb-tpl-card:hover {
+  border-color: #ffc38f;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(67, 43, 26, 0.08);
+}
+
+.rb-tpl-card.is-selected {
+  border-color: #ff7a00;
+  background: #fff8f2;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.18),
+    0 12px 24px rgba(237, 111, 11, 0.12);
+}
+
+.rb-tpl-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rb-tpl-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rb-tpl-card-title-row strong {
+  color: #202633;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rb-tpl-selected-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ff7a00;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.rb-tpl-card-desc {
+  color: #69717c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Miniature Visual Previews */
+.rb-tpl-thumb {
+  height: 116px;
+  padding: 11px 12px;
+  border: 1px solid #eceef0;
+  border-radius: 10px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.rb-thumb-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.rb-thumb-bar.dark {
+  height: 7px;
+  background: #202633;
+}
+
+.rb-thumb-bar.dark-thin {
+  height: 5px;
+  background: #4b5563;
+}
+
+.rb-thumb-bar.accent {
+  background: #ff7a00;
+}
+
+.rb-thumb-bar.accent-bar {
+  height: 5px;
+  background: #202633;
+  border-left: 3px solid #ff7a00;
+  border-radius: 2px;
+  padding-left: 4px;
+}
+
+.rb-thumb-bar.muted {
+  height: 4px;
+  background: #dfe2e6;
+}
+
+.rb-thumb-bar.w-25 { width: 25%; }
+.rb-thumb-bar.w-30 { width: 30%; }
+.rb-thumb-bar.w-35 { width: 35%; }
+.rb-thumb-bar.w-40 { width: 40%; }
+.rb-thumb-bar.w-45 { width: 45%; }
+.rb-thumb-bar.w-55 { width: 55%; }
+.rb-thumb-bar.w-60 { width: 60%; }
+.rb-thumb-bar.w-70 { width: 70%; }
+.rb-thumb-bar.w-75 { width: 75%; }
+.rb-thumb-bar.w-80 { width: 80%; }
+.rb-thumb-bar.w-85 { width: 85%; }
+.rb-thumb-bar.w-90 { width: 90%; }
+.rb-thumb-bar.w-95 { width: 95%; }
+
+/* Classic Thumb: Centered header + orange underline */
+.rb-tpl-thumb-classic {
+  gap: 9px;
+}
+
+.rb-thumb-classic-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 7px;
+  border-bottom: 2px solid #ff7a00;
+}
+
+.rb-thumb-classic-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-thumb-classic-sec .rb-thumb-bar.accent {
+  height: 4px;
+}
+
+/* Modern Thumb: Tinted left-accent header + pill row */
+.rb-tpl-thumb-modern {
+  gap: 9px;
+}
+
+.rb-thumb-modern-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-left: 3px solid #ff7a00;
+  border-radius: 4px;
+  background: #fff8f2;
+}
+
+.rb-thumb-modern-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-thumb-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.rb-thumb-pills span {
+  width: 22px;
+  height: 7px;
+  border: 1px solid #ffd0a6;
+  border-radius: 999px;
+  background: #fff8f2;
+}
+
+/* Minimal Thumb: Generous whitespace + thin dividers */
+.rb-tpl-thumb-minimal {
+  gap: 12px;
+}
+
+.rb-thumb-minimal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rb-thumb-minimal-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Compact Thumb: Tight inline header + dense section stack */
+.rb-tpl-thumb-compact {
+  gap: 6px;
+}
+
+.rb-thumb-compact-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid #ff7a00;
+}
+
+.rb-thumb-compact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rb-thumb-compact-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rb-thumb-compact-sec .rb-thumb-bar.accent {
+  height: 3px;
+}
+
+/* Timeline Thumb: Two-column layout + circular avatar + timeline dots */
+.rb-thumb-bar.teal {
+  background: #18988b;
+}
+
+.rb-tpl-thumb-timeline {
+  gap: 7px;
+}
+
+.rb-thumb-tl-head {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.rb-thumb-tl-id {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rb-thumb-tl-avatar {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: #e6f6f4;
+  border: 1.5px solid #18988b;
+}
+
+.rb-thumb-tl-name,
+.rb-thumb-tl-contacts {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rb-thumb-tl-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rb-thumb-tl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-thumb-tl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.rb-thumb-tl-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 1px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid #1f242d;
+  background: #ffffff;
+}
+
+.rb-thumb-tl-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 /* Main 55% / 45% Split Layout */
 .rb-workspace {
   display: grid;
@@ -782,7 +1127,370 @@
   margin-top: 4px;
 }
 
+/* Template 1: ATS Classic (Centered traditional header) */
+.rb-tpl-classic .rb-doc-header {
+  text-align: center;
+}
+
+.rb-tpl-classic .rb-doc-contact {
+  justify-content: center;
+}
+
+/* Template 2: Modern Professional */
+.rb-tpl-modern .rb-doc-header {
+  padding: 14px 16px;
+  border-bottom: 0;
+  border-left: 4px solid #ff7a00;
+  border-radius: 4px;
+  background: #fff8f2;
+}
+
+.rb-tpl-modern .rb-doc-name {
+  font-size: 25px;
+  letter-spacing: -0.5px;
+}
+
+.rb-tpl-modern .rb-doc-section {
+  margin-top: 18px;
+}
+
+.rb-tpl-modern .rb-doc-section-title {
+  padding: 0 0 4px 8px;
+  border-left: 3px solid #ff7a00;
+  border-bottom: 1px solid #f0f1f3;
+  color: #161a22;
+  letter-spacing: 0.9px;
+}
+
+.rb-modern-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rb-modern-skill-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid #ffd0a6;
+  border-radius: 4px;
+  background: #fff8f2;
+  color: #202633;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Template 3: Minimal */
+.rb-tpl-minimal .rb-doc-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rb-tpl-minimal .rb-doc-name {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.rb-tpl-minimal .rb-doc-role {
+  margin-top: 5px;
+  color: #525b68;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.rb-tpl-minimal .rb-doc-section {
+  margin-top: 20px;
+}
+
+.rb-tpl-minimal .rb-doc-section-title {
+  border-bottom: 1px solid #eceef0;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.rb-tpl-minimal .rb-doc-item-links a {
+  color: #374151;
+}
+
+.rb-tpl-minimal .rb-doc-summary,
+.rb-tpl-minimal .rb-doc-item-desc,
+.rb-tpl-minimal .rb-doc-skills,
+.rb-tpl-minimal .rb-doc-bullets {
+  line-height: 1.6;
+}
+
+/* Template 4: Compact */
+.rb-tpl-compact .rb-doc-header {
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid #ff7a00;
+}
+
+.rb-compact-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.rb-tpl-compact .rb-doc-name {
+  font-size: 20px;
+}
+
+.rb-tpl-compact .rb-doc-role {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.rb-tpl-compact .rb-doc-contact {
+  margin-top: 5px;
+  gap: 2px 8px;
+  font-size: 11px;
+}
+
+.rb-tpl-compact .rb-doc-contact span + span::before {
+  margin-right: 8px;
+}
+
+.rb-tpl-compact .rb-doc-section {
+  margin-top: 11px;
+}
+
+.rb-tpl-compact .rb-doc-section-title {
+  margin-bottom: 5px;
+  padding-bottom: 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.85px;
+}
+
+.rb-tpl-compact .rb-doc-list {
+  gap: 7px;
+}
+
+.rb-tpl-compact .rb-doc-item-title {
+  font-size: 11.5px;
+}
+
+.rb-tpl-compact .rb-doc-item-date,
+.rb-tpl-compact .rb-doc-item-sub,
+.rb-tpl-compact .rb-doc-item-tech,
+.rb-tpl-compact .rb-doc-item-desc,
+.rb-tpl-compact .rb-doc-summary,
+.rb-tpl-compact .rb-doc-skills,
+.rb-tpl-compact .rb-doc-bullets {
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+.rb-tpl-compact .rb-doc-item-desc {
+  margin-top: 2px;
+}
+
+.rb-tpl-compact .rb-doc-bullets li + li {
+  margin-top: 2px;
+}
+
+/* Template 5: Modern Timeline (Two-column with timeline rail & teal accents) */
+.rb-tpl-timeline {
+  --tl-accent: #18988b;
+  color: #1f242d;
+}
+
+.rb-tl-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.rb-tl-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.rb-tl-avatar {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tl-accent);
+  border-radius: 50%;
+  background: #eefaf8;
+  color: #12796f;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.rb-tl-name-block {
+  min-width: 0;
+}
+
+.rb-tl-name {
+  margin: 0;
+  color: var(--tl-accent);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.18;
+}
+
+.rb-tl-role {
+  margin: 3px 0 0;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rb-tl-contacts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #2d333f;
+}
+
+.rb-tl-contacts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.rb-tl-contact-icon {
+  flex: none;
+  color: #374151;
+}
+
+.rb-tl-contacts a {
+  color: #1f242d;
+  text-decoration: none;
+}
+
+.rb-tl-contacts a:hover {
+  text-decoration: underline;
+}
+
+.rb-tl-summary-wrap {
+  padding: 10px 0 12px;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rb-tl-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.rb-tl-columns.single-col {
+  grid-template-columns: 1fr;
+}
+
+.rb-tl-col > .rb-doc-section:first-child {
+  margin-top: 0;
+}
+
+.rb-tpl-timeline .rb-doc-section-title {
+  margin-bottom: 10px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid var(--tl-accent);
+  color: var(--tl-accent);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.rb-tpl-timeline .rb-doc-item-links a {
+  color: var(--tl-accent);
+}
+
+/* Timeline Rail & Hollow Nodes */
+.rb-tl-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rb-tl-timeline-item {
+  position: relative;
+  padding-left: 18px;
+}
+
+.rb-tl-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: -14px;
+  width: 1.5px;
+  background: #9ca3af;
+}
+
+.rb-tl-timeline-item:last-child::before {
+  display: none;
+}
+
+.rb-tl-node {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #1f242d;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.rb-tl-company {
+  margin-top: 1px;
+  color: #374151;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.rb-tl-meta {
+  margin-top: 2px;
+  color: #525b68;
+  font-size: 10.8px;
+  font-style: italic;
+}
+
+/* 2-Column Skills Grid inside Timeline Template */
+.rb-tl-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+}
+
+.rb-tl-skill-item {
+  color: #1f242d;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 /* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .rb-template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1080px) {
   .rb-workspace {
     grid-template-columns: 1fr;
@@ -793,9 +1501,20 @@
   }
 }
 
+@media (max-width: 820px) {
+  .rb-template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 680px) {
   .rb-header-card {
     padding: 20px;
+    border-radius: 20px;
+  }
+
+  .rb-template-selector-card {
+    padding: 18px;
     border-radius: 20px;
   }
 
@@ -833,6 +1552,17 @@
     flex-direction: column;
     gap: 2px;
   }
+
+  .rb-tl-header,
+  .rb-tl-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .rb-template-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Print & PDF Export (A4) */
@@ -861,6 +1591,7 @@
   .candidate-page:has(.rb-sheet) > .candidate-footer,
   body:has(.rb-sheet) #root > .fixed,
   .rb-header-card,
+  .rb-template-selector-card,
   .rb-editor-col,
   .rb-preview-meta,
   .rb-sheet-empty svg {
@@ -909,7 +1640,20 @@
     gap: 12px !important;
   }
 
-  .rb-doc-header {
+  .rb-tl-header {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+  }
+
+  .rb-tl-columns {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+  }
+
+  .rb-tl-columns.single-col {
+    grid-template-columns: 1fr !important;
+  }
+
+  .rb-doc-header,
+  .rb-tl-header {
     break-inside: avoid;
     page-break-inside: avoid;
   }

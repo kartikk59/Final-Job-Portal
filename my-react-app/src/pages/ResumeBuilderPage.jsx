@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Award,
   Briefcase,
+  Check,
   ChevronDown,
   ChevronUp,
   Download,
@@ -19,6 +20,25 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../api";
+import ATSClassicTemplate from "../components/resume-templates/ATSClassicTemplate";
+import ModernProfessionalTemplate from "../components/resume-templates/ModernProfessionalTemplate";
+import MinimalTemplate from "../components/resume-templates/MinimalTemplate";
+import CompactTemplate from "../components/resume-templates/CompactTemplate";
+import ModernTimelineTemplate from "../components/resume-templates/ModernTimelineTemplate";
+import {
+  RESUME_TEMPLATE_OPTIONS,
+  getTemplateLabel,
+  normalizeTemplate,
+  prepareResumeViewData,
+} from "../components/resume-templates/resumeTemplateUtils";
+
+const TEMPLATE_COMPONENTS = {
+  classic: ATSClassicTemplate,
+  modern: ModernProfessionalTemplate,
+  minimal: MinimalTemplate,
+  compact: CompactTemplate,
+  timeline: ModernTimelineTemplate,
+};
 
 let nextEntryId = 1;
 const createId = (prefix) => `${prefix}-${nextEntryId++}`;
@@ -224,8 +244,9 @@ function mapApiResumeToState(saved) {
   };
 }
 
-function mapStateToPayload(resume) {
+function mapStateToPayload(resume, template) {
   return {
+    template: normalizeTemplate(template),
     fullName: resume.personal.fullName,
     email: resume.personal.email,
     phone: resume.personal.phone,
@@ -269,24 +290,9 @@ function mapStateToPayload(resume) {
   };
 }
 
-function hasAnyValue(obj, keys) {
-  return keys.some((key) => Boolean(obj[key]?.trim()));
-}
-
-function formatLinkLabel(url) {
-  if (!url) return "";
-  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
-}
-
-function normalizeUrl(url) {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
-}
-
 export default function ResumeBuilderPage({ go }) {
   const [resume, setResume] = useState(createEmptyResumeState);
+  const [selectedTemplate, setSelectedTemplate] = useState("classic");
   const [openSections, setOpenSections] = useState(INITIAL_OPEN_SECTIONS);
   const [skillInput, setSkillInput] = useState("");
   const [loadingInitial, setLoadingInitial] = useState(true);
@@ -306,6 +312,7 @@ export default function ResumeBuilderPage({ go }) {
         if (data?.resume) {
           if (!editedByUserRef.current) {
             setResume(mapApiResumeToState(data.resume));
+            setSelectedTemplate(normalizeTemplate(data.resume.template));
           }
           setProfilePrefilled(false);
           return;
@@ -342,6 +349,11 @@ export default function ResumeBuilderPage({ go }) {
     setSaveFeedback(null);
   };
 
+  const handleSelectTemplate = (templateId) => {
+    markEdited();
+    setSelectedTemplate(normalizeTemplate(templateId));
+  };
+
   const handleSaveResume = async () => {
     if (saving || loadingInitial) return;
     setSaving(true);
@@ -349,7 +361,7 @@ export default function ResumeBuilderPage({ go }) {
     try {
       await api("/api/resume", {
         method: "PUT",
-        body: mapStateToPayload(resume),
+        body: mapStateToPayload(resume, selectedTemplate),
       });
       setProfilePrefilled(false);
       setSaveFeedback({
@@ -471,89 +483,10 @@ export default function ResumeBuilderPage({ go }) {
     }
   };
 
-  // Filtered non-empty entries for Live Preview
-  const filledEducation = resume.education.filter((edu) =>
-    hasAnyValue(edu, [
-      "college",
-      "degree",
-      "fieldOfStudy",
-      "startYear",
-      "graduationYear",
-      "cgpa",
-    ])
-  );
-  const filledExperience = resume.experience.filter((exp) =>
-    hasAnyValue(exp, [
-      "jobTitle",
-      "company",
-      "location",
-      "startDate",
-      "endDate",
-      "description",
-    ])
-  );
-  const filledProjects = resume.projects.filter((proj) =>
-    hasAnyValue(proj, [
-      "name",
-      "technologies",
-      "description",
-      "githubUrl",
-      "liveUrl",
-    ])
-  );
-  const filledCertifications = resume.certifications.filter((cert) =>
-    hasAnyValue(cert, ["name", "issuer", "issueDate", "credentialUrl"])
-  );
-  const filledAchievements = resume.achievements.filter((ach) =>
-    Boolean(ach.text.trim())
-  );
-
-  const contactItems = [
-    resume.personal.email.trim() && {
-      key: "email",
-      text: resume.personal.email.trim(),
-    },
-    resume.personal.phone.trim() && {
-      key: "phone",
-      text: resume.personal.phone.trim(),
-    },
-    resume.personal.location.trim() && {
-      key: "location",
-      text: resume.personal.location.trim(),
-    },
-    resume.personal.linkedin.trim() && {
-      key: "linkedin",
-      text: formatLinkLabel(resume.personal.linkedin.trim()),
-      href: normalizeUrl(resume.personal.linkedin),
-    },
-    resume.personal.github.trim() && {
-      key: "github",
-      text: formatLinkLabel(resume.personal.github.trim()),
-      href: normalizeUrl(resume.personal.github),
-    },
-    resume.personal.portfolio.trim() && {
-      key: "portfolio",
-      text: formatLinkLabel(resume.personal.portfolio.trim()),
-      href: normalizeUrl(resume.personal.portfolio),
-    },
-  ].filter(Boolean);
-
-  const hasPersonalContent =
-    Boolean(resume.personal.fullName.trim()) ||
-    Boolean(resume.personal.title.trim()) ||
-    contactItems.length > 0;
-  const hasSummaryContent = Boolean(resume.summary.trim());
-  const hasSkillsContent = resume.skills.length > 0;
-
-  const hasAnyPreviewContent =
-    hasPersonalContent ||
-    hasSummaryContent ||
-    filledEducation.length > 0 ||
-    filledExperience.length > 0 ||
-    filledProjects.length > 0 ||
-    hasSkillsContent ||
-    filledCertifications.length > 0 ||
-    filledAchievements.length > 0;
+  const previewData = prepareResumeViewData(resume);
+  const ActiveTemplate =
+    TEMPLATE_COMPONENTS[selectedTemplate] || ATSClassicTemplate;
+  const activeTemplateName = getTemplateLabel(selectedTemplate);
 
   return (
     <div className="rb-shell">
@@ -579,9 +512,53 @@ export default function ResumeBuilderPage({ go }) {
         </div>
         <div className="rb-header-badge">
           <FileText size={15} />
-          <span>ATS Classic Template</span>
+          <span>{activeTemplateName} Template</span>
         </div>
       </header>
+
+      {/* Template Selector */}
+      <section
+        className="rb-template-selector-card"
+        aria-label="Choose a Template"
+      >
+        <div className="rb-template-selector-head">
+          <div>
+            <h2>Choose a Template</h2>
+            <p>
+              Switch layouts anytime without losing any of your entered details.
+            </p>
+          </div>
+        </div>
+
+        <div className="rb-template-grid">
+          {RESUME_TEMPLATE_OPTIONS.map((tpl) => {
+            const isSelected = selectedTemplate === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                className={`rb-tpl-card${isSelected ? " is-selected" : ""}`}
+                onClick={() => handleSelectTemplate(tpl.id)}
+                aria-pressed={isSelected}
+              >
+                <TemplateThumbnail variant={tpl.id} />
+                <div className="rb-tpl-card-footer">
+                  <div className="rb-tpl-card-title-row">
+                    <strong>{tpl.name}</strong>
+                    {isSelected && (
+                      <span className="rb-tpl-selected-badge">
+                        <Check size={12} />
+                        <span>Selected</span>
+                      </span>
+                    )}
+                  </div>
+                  <span className="rb-tpl-card-desc">{tpl.description}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Main Split Workspace */}
       <div className="rb-workspace">
@@ -1225,11 +1202,11 @@ export default function ResumeBuilderPage({ go }) {
                 <span className="rb-live-dot" />
                 Live Resume Preview
               </span>
-              <span className="rb-template-tag">ATS Classic · A4</span>
+              <span className="rb-template-tag">{activeTemplateName} · A4</span>
             </div>
 
             <div className="rb-sheet">
-              {!hasAnyPreviewContent ? (
+              {!previewData.hasAnyPreviewContent ? (
                 <div className="rb-sheet-empty">
                   <FileText size={32} />
                   <h3>Your resume preview is ready</h3>
@@ -1239,251 +1216,7 @@ export default function ResumeBuilderPage({ go }) {
                   </p>
                 </div>
               ) : (
-                <>
-                  {hasPersonalContent && (
-                    <div className="rb-doc-header">
-                      {resume.personal.fullName.trim() && (
-                        <h2 className="rb-doc-name">
-                          {resume.personal.fullName.trim()}
-                        </h2>
-                      )}
-                      {resume.personal.title.trim() && (
-                        <p className="rb-doc-role">
-                          {resume.personal.title.trim()}
-                        </p>
-                      )}
-                      {contactItems.length > 0 && (
-                        <div className="rb-doc-contact">
-                          {contactItems.map((item) => (
-                            <span key={item.key}>
-                              {item.href ? (
-                                <a
-                                  href={item.href}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  {item.text}
-                                </a>
-                              ) : (
-                                item.text
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {hasSummaryContent && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">
-                        Professional Summary
-                      </h3>
-                      <p className="rb-doc-summary">{resume.summary.trim()}</p>
-                    </section>
-                  )}
-
-                  {filledEducation.length > 0 && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Education</h3>
-                      <div className="rb-doc-list">
-                        {filledEducation.map((edu) => {
-                          const degreeLine = [
-                            edu.degree.trim(),
-                            edu.fieldOfStudy.trim(),
-                          ]
-                            .filter(Boolean)
-                            .join(" in ");
-                          const dateLine = [
-                            edu.startYear.trim(),
-                            edu.graduationYear.trim(),
-                          ]
-                            .filter(Boolean)
-                            .join(" – ");
-                          return (
-                            <div className="rb-doc-entry" key={edu.id}>
-                              <div className="rb-doc-item-head">
-                                <span className="rb-doc-item-title">
-                                  {edu.college.trim() || degreeLine}
-                                </span>
-                                {dateLine && (
-                                  <span className="rb-doc-item-date">
-                                    {dateLine}
-                                  </span>
-                                )}
-                              </div>
-                              {(edu.college.trim() && degreeLine) ||
-                              edu.cgpa.trim() ? (
-                                <div className="rb-doc-item-sub">
-                                  {[
-                                    edu.college.trim() ? degreeLine : "",
-                                    edu.cgpa.trim()
-                                      ? `CGPA: ${edu.cgpa.trim()}`
-                                      : "",
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" | ")}
-                                </div>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )}
-
-                  {filledExperience.length > 0 && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Experience</h3>
-                      <div className="rb-doc-list">
-                        {filledExperience.map((exp) => {
-                          const dateLine = [
-                            exp.startDate.trim(),
-                            exp.endDate.trim(),
-                          ]
-                            .filter(Boolean)
-                            .join(" – ");
-                          const subLine = [
-                            exp.company.trim(),
-                            exp.location.trim(),
-                          ]
-                            .filter(Boolean)
-                            .join(" • ");
-                          return (
-                            <div className="rb-doc-entry" key={exp.id}>
-                              <div className="rb-doc-item-head">
-                                <span className="rb-doc-item-title">
-                                  {exp.jobTitle.trim() || exp.company.trim()}
-                                </span>
-                                {dateLine && (
-                                  <span className="rb-doc-item-date">
-                                    {dateLine}
-                                  </span>
-                                )}
-                              </div>
-                              {subLine && (
-                                <div className="rb-doc-item-sub">{subLine}</div>
-                              )}
-                              {exp.description.trim() && (
-                                <p className="rb-doc-item-desc">
-                                  {exp.description.trim()}
-                                </p>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )}
-
-                  {filledProjects.length > 0 && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Projects</h3>
-                      <div className="rb-doc-list">
-                        {filledProjects.map((proj) => (
-                          <div className="rb-doc-entry" key={proj.id}>
-                            <div className="rb-doc-item-head">
-                              <span className="rb-doc-item-title">
-                                {proj.name.trim() || "Project"}
-                              </span>
-                            </div>
-                            {proj.technologies.trim() && (
-                              <div className="rb-doc-item-tech">
-                                Tech: {proj.technologies.trim()}
-                              </div>
-                            )}
-                            {(proj.githubUrl.trim() ||
-                              proj.liveUrl.trim()) && (
-                              <div className="rb-doc-item-links">
-                                {proj.githubUrl.trim() && (
-                                  <a
-                                    href={normalizeUrl(proj.githubUrl)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    GitHub
-                                  </a>
-                                )}
-                                {proj.liveUrl.trim() && (
-                                  <a
-                                    href={normalizeUrl(proj.liveUrl)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    Live Demo
-                                  </a>
-                                )}
-                              </div>
-                            )}
-                            {proj.description.trim() && (
-                              <p className="rb-doc-item-desc">
-                                {proj.description.trim()}
-                              </p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-
-                  {hasSkillsContent && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Skills</h3>
-                      <p className="rb-doc-skills">
-                        {resume.skills.join(" • ")}
-                      </p>
-                    </section>
-                  )}
-
-                  {filledCertifications.length > 0 && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Certifications</h3>
-                      <div className="rb-doc-list">
-                        {filledCertifications.map((cert) => (
-                          <div className="rb-doc-entry" key={cert.id}>
-                            <div className="rb-doc-item-head">
-                              <span className="rb-doc-item-title">
-                                {cert.name.trim() || cert.issuer.trim()}
-                              </span>
-                              {cert.issueDate.trim() && (
-                                <span className="rb-doc-item-date">
-                                  {cert.issueDate.trim()}
-                                </span>
-                              )}
-                            </div>
-                            {cert.issuer.trim() && cert.name.trim() && (
-                              <div className="rb-doc-item-sub">
-                                {cert.issuer.trim()}
-                              </div>
-                            )}
-                            {cert.credentialUrl.trim() && (
-                              <div className="rb-doc-item-links">
-                                <a
-                                  href={normalizeUrl(cert.credentialUrl)}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  View Credential
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-
-                  {filledAchievements.length > 0 && (
-                    <section className="rb-doc-section">
-                      <h3 className="rb-doc-section-title">Achievements</h3>
-                      <ul className="rb-doc-bullets">
-                        {filledAchievements.map((ach) => (
-                          <li key={ach.id}>{ach.text.trim()}</li>
-                        ))}
-                      </ul>
-                    </section>
-                  )}
-                </>
+                <ActiveTemplate data={previewData} />
               )}
             </div>
           </div>
@@ -1548,5 +1281,147 @@ function Field({
         placeholder={placeholder}
       />
     </label>
+  );
+}
+
+function TemplateThumbnail({ variant }) {
+  if (variant === "modern") {
+    return (
+      <div className="rb-tpl-thumb rb-tpl-thumb-modern" aria-hidden="true">
+        <div className="rb-thumb-modern-head">
+          <span className="rb-thumb-bar w-60 dark" />
+          <span className="rb-thumb-bar w-40 accent" />
+          <span className="rb-thumb-bar w-75 muted" />
+        </div>
+        <div className="rb-thumb-modern-sec">
+          <span className="rb-thumb-bar w-35 accent-bar" />
+          <span className="rb-thumb-bar w-95 muted" />
+          <span className="rb-thumb-bar w-80 muted" />
+        </div>
+        <div className="rb-thumb-modern-sec">
+          <span className="rb-thumb-bar w-30 accent-bar" />
+          <div className="rb-thumb-pills">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "minimal") {
+    return (
+      <div className="rb-tpl-thumb rb-tpl-thumb-minimal" aria-hidden="true">
+        <div className="rb-thumb-minimal-head">
+          <span className="rb-thumb-bar w-55 dark" />
+          <span className="rb-thumb-bar w-35 muted" />
+        </div>
+        <div className="rb-thumb-minimal-sec">
+          <span className="rb-thumb-bar w-30 dark-thin" />
+          <span className="rb-thumb-bar w-90 muted" />
+          <span className="rb-thumb-bar w-70 muted" />
+        </div>
+        <div className="rb-thumb-minimal-sec">
+          <span className="rb-thumb-bar w-25 dark-thin" />
+          <span className="rb-thumb-bar w-85 muted" />
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "compact") {
+    return (
+      <div className="rb-tpl-thumb rb-tpl-thumb-compact" aria-hidden="true">
+        <div className="rb-thumb-compact-head">
+          <div className="rb-thumb-compact-row">
+            <span className="rb-thumb-bar w-45 dark" />
+            <span className="rb-thumb-bar w-30 accent" />
+          </div>
+          <span className="rb-thumb-bar w-85 muted" />
+        </div>
+        <div className="rb-thumb-compact-sec">
+          <span className="rb-thumb-bar w-30 accent" />
+          <span className="rb-thumb-bar w-95 muted" />
+          <span className="rb-thumb-bar w-90 muted" />
+        </div>
+        <div className="rb-thumb-compact-sec">
+          <span className="rb-thumb-bar w-35 accent" />
+          <span className="rb-thumb-bar w-95 muted" />
+          <span className="rb-thumb-bar w-80 muted" />
+        </div>
+        <div className="rb-thumb-compact-sec">
+          <span className="rb-thumb-bar w-25 accent" />
+          <span className="rb-thumb-bar w-90 muted" />
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "timeline") {
+    return (
+      <div className="rb-tpl-thumb rb-tpl-thumb-timeline" aria-hidden="true">
+        <div className="rb-thumb-tl-head">
+          <div className="rb-thumb-tl-id">
+            <span className="rb-thumb-tl-avatar" />
+            <div className="rb-thumb-tl-name">
+              <span className="rb-thumb-bar w-80 teal" />
+              <span className="rb-thumb-bar w-60 muted" />
+            </div>
+          </div>
+          <div className="rb-thumb-tl-contacts">
+            <span className="rb-thumb-bar w-90 muted" />
+            <span className="rb-thumb-bar w-80 muted" />
+          </div>
+        </div>
+        <span className="rb-thumb-bar w-95 muted" />
+        <div className="rb-thumb-tl-cols">
+          <div className="rb-thumb-tl-col">
+            <span className="rb-thumb-bar w-60 teal" />
+            <div className="rb-thumb-tl-item">
+              <span className="rb-thumb-tl-dot" />
+              <div className="rb-thumb-tl-lines">
+                <span className="rb-thumb-bar w-90 dark-thin" />
+                <span className="rb-thumb-bar w-75 muted" />
+              </div>
+            </div>
+            <div className="rb-thumb-tl-item">
+              <span className="rb-thumb-tl-dot" />
+              <div className="rb-thumb-tl-lines">
+                <span className="rb-thumb-bar w-85 dark-thin" />
+                <span className="rb-thumb-bar w-70 muted" />
+              </div>
+            </div>
+          </div>
+          <div className="rb-thumb-tl-col">
+            <span className="rb-thumb-bar w-55 teal" />
+            <span className="rb-thumb-bar w-90 muted" />
+            <span className="rb-thumb-bar w-55 teal" />
+            <span className="rb-thumb-bar w-85 muted" />
+            <span className="rb-thumb-bar w-75 muted" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rb-tpl-thumb rb-tpl-thumb-classic" aria-hidden="true">
+      <div className="rb-thumb-classic-head">
+        <span className="rb-thumb-bar w-55 dark" />
+        <span className="rb-thumb-bar w-35 accent" />
+        <span className="rb-thumb-bar w-80 muted" />
+      </div>
+      <div className="rb-thumb-classic-sec">
+        <span className="rb-thumb-bar w-35 accent" />
+        <span className="rb-thumb-bar w-95 muted" />
+        <span className="rb-thumb-bar w-85 muted" />
+      </div>
+      <div className="rb-thumb-classic-sec">
+        <span className="rb-thumb-bar w-30 accent" />
+        <span className="rb-thumb-bar w-90 muted" />
+        <span className="rb-thumb-bar w-75 muted" />
+      </div>
+    </div>
   );
 }
